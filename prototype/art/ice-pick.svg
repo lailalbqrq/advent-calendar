@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Placeholder ice pick: wooden handle from the bottom right, steel pick head at the top left. -->
+  <path d="M54 58L22 20" stroke="#7c4a1e" stroke-width="7" stroke-linecap="round"/>
+  <path d="M54 58L22 20" stroke="#b7793c" stroke-width="3.5" stroke-linecap="round"/>
+  <path d="M50 53.5L45 47.5" stroke="#e2e8f0" stroke-width="7" stroke-linecap="round"/>
+  <path d="M6 34C12 21 21 13 36 7L39 12C27 17 19 24 13 36Z" fill="#e2e8f0" stroke="#334155" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M6 34L13 36" stroke="#334155" stroke-width="2" stroke-linecap="round"/>
+  <rect x="17" y="13" width="11" height="11" rx="2.5" transform="rotate(-40 22.5 18.5)" fill="#64748b" stroke="#334155" stroke-width="2"/>
+  <path d="M14 26C18 20 23 16 30 12" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+</svg>

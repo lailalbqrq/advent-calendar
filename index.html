@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winter advent calendar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--fg:#0a0a0a;--mute:#525252;--line:#e5e5e5;--soft:#f5f5f5;color-scheme:light dark}
+@media (prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#fafafa;--mute:#a3a3a3;--line:#262626;--soft:#171717}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
+body{display:flex;flex-direction:column}
+nav{flex:none;display:flex;justify-content:center;padding:10px 12px;border-bottom:2px solid var(--line);background:var(--bg)}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+.tabs a{padding:6px 16px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500;white-space:nowrap}
+.tabs a[aria-current="page"]{background:var(--bg);color:var(--fg);font-weight:600;border:2px solid var(--line);padding:4px 14px}
+main{flex:1;position:relative;min-height:0}
+iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
+iframe.on{visibility:visible}
+@media (max-width:420px){.tabs a{padding:6px 10px}.tabs a[aria-current="page"]{padding:4px 8px}}
+</style></head><body>
+<nav aria-label="Pages"><div class="tabs">
+<a href="#list" data-p="list">List</a>
+<a href="#prototype" data-p="prototype">Prototype</a>
+<a href="#explorations" data-p="explorations">Mockup explorations</a>
+</div></nav>
+<main>
+<iframe data-p="list" title="Gift list" src="list/index.html"></iframe>
+<iframe data-p="prototype" title="Prototype" src="prototype/index.html"></iframe>
+<iframe data-p="explorations" title="Mockup explorations" src="explorations/index.html"></iframe>
+</main>
+<script>
+// All three pages stay loaded; switching only shows another one, so each keeps its scroll and state.
+const show=()=>{const p=["list","prototype","explorations"].includes(location.hash.slice(1))?location.hash.slice(1):"list";
+  document.querySelectorAll("iframe").forEach(f=>f.classList.toggle("on",f.dataset.p===p));
+  document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.p===p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});};
+addEventListener("hashchange",show);show();
+</script>
+</body></html>

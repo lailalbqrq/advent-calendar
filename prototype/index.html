@@ -1,0 +1,1103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Winter advent calendar prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef5;font:14px/1.45 Inter,system-ui,sans-serif;color:#0a0a0a;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+svg.i{width:20px;height:20px;flex:none}
+
+/* Prototype controls: not part of the design. */
+.proto{position:sticky;top:0;z-index:40;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 20px;background:#0f172a;color:#e2e8f0;font-size:13px}
+.proto b{font-weight:600;color:#fff;margin-right:4px}
+.proto .grp{display:flex;align-items:center;gap:8px}
+.proto .seg{display:flex;background:#1e293b;border-radius:10px;padding:3px}
+.proto .seg button{border:0;background:none;padding:5px 10px;border-radius:8px;cursor:pointer;color:#cbd5e1}
+.proto .seg button[aria-pressed=true]{background:#fff;color:#0f172a;font-weight:600}
+.proto input[type=range]{width:150px;accent-color:#60a5fa}
+.proto output{min-width:96px;display:inline-block;font-variant-numeric:tabular-nums}
+.proto select{background:#1e293b;color:#fff;border:0;border-radius:8px;padding:5px 8px}
+.proto .ghost{border:1px solid #334155;background:none;border-radius:8px;padding:5px 10px;cursor:pointer;color:#e2e8f0}
+.proto .tag{background:#334155;border-radius:6px;padding:2px 8px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+
+.stage{display:flex;gap:24px;justify-content:center;align-items:flex-start;padding:24px}
+.frame{border-radius:20px;overflow:hidden;border:2px solid #cbd5e1;flex:none}
+.frame.phone{width:394px;border-radius:44px;border:8px solid #0f172a}
+.frame.laptop{width:min(1240px,100%)}
+
+/* App themes (RevisionDojo tokens, approximated). */
+.app{--bg:#fff;--card:#fff;--fg:#0a0a0a;--mute:#666;--line:#e5e5e5;--soft:#f5f5f5;--acc:#e6f0ff;--acc-fg:#1447e6;--run:#2b7fff;--run-fg:#fff;--side:#e3e3e3;
+  --c-energy:#7c3aed;--c-reset:#6d28d9;--c-freeze:#0284c7;--c-xp:#15803d;--c-look:#db2777;--c-unlock:#b45309;--c-friend:#0f766e;--c-missed:#dc2626;--c-jojo:#2563eb;--c-outfit:#db2777;--c-key:#b45309;
+  background:var(--bg);color:var(--fg);container-type:inline-size;container-name:app;padding:28px 28px 40px}
+.app.dark{--bg:#0a0a0a;--card:#141414;--fg:#fafafa;--mute:#a3a3a3;--line:#262626;--soft:#1f1f1f;--acc:#172554;--acc-fg:#8ec5ff;--run:#2b7fff;--side:#2a2a2a;
+  --c-energy:#a78bfa;--c-reset:#c4b5fd;--c-freeze:#38bdf8;--c-xp:#4ade80;--c-look:#f472b6;--c-unlock:#fbbf24;--c-friend:#2dd4bf;--c-missed:#f87171;--c-jojo:#60a5fa;--c-outfit:#f472b6;--c-key:#fbbf24}
+.phone .app{padding:20px 14px 32px}
+h1,h2,.num,.title{font-family:Manrope,Inter,sans-serif}
+h1{margin:0 0 20px;font-size:28px;font-weight:800;letter-spacing:-.02em}
+h2{margin:0;font-size:16px;font-weight:700}
+.layout{display:grid;gap:16px;align-items:start}
+@container app (min-width:900px){.layout{grid-template-columns:3fr 2fr}}
+.col{display:grid;gap:16px;min-width:0}
+.card{background:var(--card);border:2px solid var(--line);border-radius:16px;min-width:0}
+.pad{padding:20px}
+.phone .pad{padding:14px}
+.row{display:flex;align-items:center;gap:8px}
+.between{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.muted{color:var(--mute)}
+.small{font-size:12px}
+
+/* Calendar card */
+.cal{padding:20px;display:grid;gap:16px}
+.phone .cal{padding:12px}
+.ring{width:24px;height:24px;transform:rotate(-90deg)}
+.banner{display:flex;align-items:center;gap:12px;background:var(--acc);color:var(--acc-fg);border-radius:16px;padding:12px;font-weight:500}
+.banner p{margin:0;flex:1}
+.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+.btn.primary{background:var(--acc-fg);color:var(--bg)}
+.app.dark .btn.primary{color:#0a0a0a}
+.btn.secondary{background:var(--soft);color:var(--fg);border:2px solid var(--line);padding:6px 12px}
+.gridwrap{container-type:inline-size;position:relative}
+ol.doors{list-style:none;margin:0;padding:0 4px 4px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@container (min-width:384px){ol.doors{grid-template-columns:repeat(6,1fr);gap:10px}}
+
+.door{position:relative;display:flex;min-width:0;border-radius:8px;
+  --side-c:var(--side);box-shadow:1px 1px 0 var(--side-c),2px 2px 0 var(--side-c),3px 3px 0 var(--side-c),4px 4px 0 var(--side-c)}
+.door.small{aspect-ratio:1}
+.door.wide{grid-column:span 2;min-height:64px}
+.door.tall{grid-column:span 2;min-height:64px}
+.door.tallSingle{aspect-ratio:1}
+.door.pair{grid-column:span 2;min-height:64px}
+.door.last{grid-column:span 4;min-height:144px}
+@container (min-width:384px){
+  .door.tall{grid-column:span 1;grid-row:span 2;min-height:0}
+  .door.tallSingle{grid-row:span 2;aspect-ratio:auto}
+  .door.pair{grid-column:span 1;aspect-ratio:1;min-height:0}
+  .door.last{grid-column:5/span 2;grid-row:5/span 2;min-height:0}
+}
+/* Winter tones: blue-800, blue-600, sky-600, sky-300, indigo-400. */
+.door[data-tone=red]{--door:#193cb8;--deep:#162456;--ink:#fff}
+.door[data-tone=green]{--door:#155dfc;--deep:#1c398e;--ink:#fff}
+.door[data-tone=pine]{--door:#0084d1;--deep:#024a70;--ink:#fff}
+.door[data-tone=lilac]{--door:#74d4ff;--deep:#0069a8;--ink:#052f4a}
+.door[data-tone=violet]{--door:#7c86ff;--deep:#372aac;--ink:#fff}
+.dark .door[data-tone=red]{--door:#162456;--deep:#0b1437}
+.dark .door[data-tone=green]{--door:#193cb8;--deep:#111e5c}
+.dark .door[data-tone=pine]{--door:#00598a;--deep:#052f4a}
+.dark .door[data-tone=lilac]{--door:#00a6f4;--deep:#024a70;--ink:#fff}
+.dark .door[data-tone=violet]{--door:#4f39f6;--deep:#272080}
+/* Each door is a little snow globe: its own world, and glass in front. */
+.door,.leaf{border-radius:14px}
+.globe{position:absolute;inset:0;overflow:hidden;border-radius:inherit;z-index:0}
+.globe-svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.glass{display:none}
+.gf{animation:gfall linear infinite}
+@keyframes gfall{from{transform:translateY(-30px)}to{transform:translateY(430px)}}
+.flame{animation:flick 1.1s ease-in-out infinite alternate}
+@keyframes flick{from{transform:scale(1,1)}to{transform:scale(.9,1.1)}}
+.ember{animation:ember 1.6s ease-in-out infinite alternate}
+@keyframes ember{from{opacity:.14}to{opacity:.32}}
+.puff{animation:puff 2.7s ease-out infinite}
+@keyframes puff{from{transform:translateY(0);opacity:.5}to{transform:translateY(-10px);opacity:0}}
+.twinkle{animation:twinkle 1.4s ease-in-out infinite alternate}
+@keyframes twinkle{from{opacity:.35}to{opacity:1}}
+.gondola{animation:gondola 8s ease-in-out infinite alternate}
+@keyframes gondola{from{transform:translate(calc(var(--gx) * -1),calc(var(--gy) * -1))}to{transform:translate(var(--gx),var(--gy))}}
+.choo{animation:choo 10s linear infinite}
+@keyframes choo{from{transform:translateX(-110px)}to{transform:translateX(var(--tw))}}
+.shoot{animation:shoot 6s ease-in infinite}
+@keyframes shoot{0%,70%{opacity:0;transform:translate(-10px,-5px)}78%{opacity:1}100%{opacity:0;transform:translate(14px,7px)}}
+/* Jojo, whole, standing in the snow of his globe. */
+.gj{position:absolute;bottom:4%;height:40%;transform:translateX(-50%);z-index:1;pointer-events:none}
+.gj.wander{animation:wander 13s ease-in-out infinite alternate}
+@keyframes wander{from{left:20%}to{left:80%}}
+.gj.skate{bottom:6%;animation:skate 5s ease-in-out infinite alternate}
+@keyframes skate{from{left:24%;transform:translateX(-50%) rotate(-7deg)}to{left:76%;transform:translateX(-50%) rotate(7deg)}}
+.door.last .gj{height:40%}
+@container (min-width:384px){
+  .door.tall .gj,.door.tallSingle .gj{height:20%}
+  .door.last .gj{height:24%}
+}
+/* Today's door has the one big Jojo on top instead. */
+.door.today .leaf .gj{display:none}
+
+/* The date: a frosted tag, as on the platform's subject covers. Today's is blue, like the
+   stepper's current step. */
+.n{position:relative;z-index:6;display:block;padding:2px 4px;background:none;color:#1c398e;font:800 20px/1 Manrope,sans-serif;font-variant-numeric:tabular-nums}
+.door.today .n{color:#1447e6}
+
+/* The snow-globe frame: a thick snowy rim (snow stays white in dark mode too) with a drift of
+   snow along the bottom of the glass. */
+.door{--frame:#f8fcff;--side:#cfe6f5}
+.dark .door{--frame:#dbeafe;--side:#8ec5e6}
+.leaf{position:relative;flex:1;display:block;padding:0;background:var(--door);color:#fff;overflow:visible;border:4px solid var(--frame);text-align:left;width:100%;perspective:700px}
+.leaf>.globe,.leaf>.glass,.pane,.leaf>.glow{border-radius:10px}
+.leaf::after{content:"";position:absolute;left:0;right:0;bottom:0;height:12px;z-index:5;pointer-events:none;background:radial-gradient(11px 8px at 50% 100%,var(--frame) 97%,transparent 100%) repeat-x 0 100%/20px 12px}
+button.leaf,.leaf.go{cursor:pointer}
+button.leaf:focus-visible{outline:3px solid var(--acc-fg);outline-offset:3px}
+/* Closed: a pane of ice with a slight tint, so the world shows through. It swings open on its
+   left edge. The date and today's gift chip ride on the pane. */
+.pane{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:6px 6px 12px;transform-origin:left center;backface-visibility:hidden;
+  background:linear-gradient(155deg,rgba(240,249,255,.8),rgba(184,230,254,.55) 50%,rgba(223,242,254,.78));border:2px solid rgba(255,255,255,.75)}
+.dark .pane{background:linear-gradient(155deg,rgba(184,230,254,.55),rgba(116,212,255,.3) 50%,rgba(184,230,254,.5))}
+/* Missed: frozen shut. Heavier ice and cracks, until the ice pick breaks it open. */
+.door.missed .pane{background:linear-gradient(155deg,rgba(240,249,255,.8),rgba(184,230,254,.55) 50%,rgba(223,242,254,.78));border:2px solid rgba(255,255,255,.75)}
+.dark .door.missed .pane{background:linear-gradient(155deg,rgba(184,230,254,.55),rgba(116,212,255,.3) 50%,rgba(184,230,254,.5))}
+button.leaf.frozen{cursor:pointer}
+.pick{position:absolute;z-index:30;width:56px;pointer-events:none;transform-origin:84% 90%}
+.glow{position:absolute;inset:0;z-index:4;background:radial-gradient(circle at 50% 55%,rgba(255,255,255,.95),rgba(255,255,255,0) 65%);opacity:0;pointer-events:none}
+
+/* A missed door freezes over: pale, cracked ice with Jojo stuck still inside. */
+.door:not(.open) .globe{filter:saturate(.3) brightness(1.12)}
+.ice{position:absolute;inset:0;z-index:0;pointer-events:none}
+.ice .more{opacity:0}
+.ice svg{position:absolute;inset:0;width:100%;height:100%}
+
+.mlabel{position:absolute;z-index:6;left:6px;bottom:12px;display:inline-flex;align-items:center;gap:4px;padding:3px 8px 3px 6px;border-radius:999px;background:rgba(255,255,255,.9);color:#00598a;font-size:11px;font-weight:700}
+.mlabel svg{width:14px;height:14px}
+
+.chip{position:absolute;z-index:6;top:6px;right:6px;display:grid;place-items:center;width:28px;height:28px;border-radius:9px;background:#fff;color:#1447e6}
+.chip.left{align-self:flex-start}
+.chip svg{width:16px;height:16px}
+.deco{position:absolute;pointer-events:none;z-index:6}
+.cap{left:-3%;top:-12px;width:106%;height:24px}
+.icicle{right:6%;top:0;width:52%}
+/* The one big Jojo: he pops up over the top of today's door and asks to be opened. */
+/* The master Jojo (riv) sits on top of today's door, waiting patiently. The canvas is square
+   with empty space under his feet, so it hangs that far below the door's top edge. */
+/* Jojo lives inside today's door: clipped to the glass, standing in the scene's snow. */
+.jojo-clip{position:absolute;inset:0;z-index:4;overflow:hidden;border-radius:10px;pointer-events:none}
+.jojo-clip .hj{position:absolute;left:50%;bottom:0;height:min(100%,96px);aspect-ratio:1;transform:translate(-50%,21%)}
+.jojo-clip .hj img{width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.door.tall .jojo-clip .hj,.door.tallSingle .jojo-clip .hj{height:auto;width:min(100%,96px)}
+.jojo-clip .hj.flip{transform:translate(-50%,21%) scaleX(-1)}
+
+
+/* Snow that keeps falling over the calendar. */
+.snowfall{position:absolute;inset:0;overflow:hidden;border-radius:14px;pointer-events:none;z-index:9}
+.sf{position:absolute;top:-12px;border-radius:50%;background:#fff;border:1px solid #b8e6fe;animation:sfall linear infinite}
+.dark .sf{border-color:#fff;opacity:.85}
+@keyframes sfall{0%{transform:translate(0,0)}25%{transform:translate(var(--sw),280px)}50%{transform:translate(0,560px)}75%{transform:translate(var(--sw),840px)}100%{transform:translate(0,1120px)}}
+.npc{position:absolute;bottom:9px;animation:walk linear infinite alternate;pointer-events:none}
+.npc.small{height:34px}.npc.tiny{height:28px}
+
+.timerline{margin:0;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}
+.timerline.urgent{color:#e17100}
+.banner{flex-wrap:wrap}
+@keyframes walk{from{left:2%}to{left:calc(96% - 40px)}}
+
+/* Winter Jojo card */
+.prize-art{position:relative;height:200px;overflow:hidden;border-radius:14px 14px 0 0;--sky1:#bfe3fb;--sky2:#f0f9ff;--far:#e0f2fe;--near:#fff}
+.dark .prize-art{--sky1:#0b1f4d;--sky2:#24427f;--far:#b8d8f2;--near:#e0f2fe}
+.prize-art .scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.prize-art .far{fill:var(--far)}
+.prize-art .near{fill:var(--near);stroke:#b8e6fe;stroke-width:2}
+.prize-art .spk{fill:#fff;stroke:#8ec5ff;stroke-width:1;transform-box:fill-box;transform-origin:center;animation:spk 3s ease-in-out infinite}
+@keyframes spk{0%,100%{opacity:.35;transform:scale(.7)}50%{opacity:1;transform:scale(1.1)}}
+.prize-art .gsnow circle{animation:gsnow linear infinite}
+@keyframes gsnow{from{transform:translate(0,-70px)}to{transform:translate(8px,70px)}}
+.prize-art .halo{position:absolute;left:50%;top:22px;width:220px;height:220px;margin-left:-110px;border-radius:50%;background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.prize-art .box{position:absolute;left:50%;bottom:22px;width:150px;margin-left:-75px}
+.prize-art .lid{transform-origin:50% 100%;transform-box:fill-box;animation:rattle 4s ease-in-out infinite}
+@keyframes rattle{0%,70%,100%{transform:translateY(0) rotate(0)}74%{transform:translateY(-8px) rotate(-5deg)}78%{transform:translateY(-3px) rotate(4deg)}82%{transform:translateY(-6px) rotate(-3deg)}88%{transform:translateY(0) rotate(0)}}
+.prize-art .hill{position:absolute;left:-10%;right:-10%;bottom:-40px;height:70px;border-radius:50%;background:#fff;border-top:2px solid #b8e6fe}
+.dark .prize-art .hill{background:#e0f2fe}
+.flake{position:absolute;top:-8px;width:6px;height:6px;border-radius:50%;background:#fff;border:1px solid #b8e6fe;animation:fall linear infinite}
+@keyframes fall{to{transform:translate(18px,220px)}}
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:600}
+.s-track{background:#dbeafe;color:#1c398e}.s-risk{background:#fef3c6;color:#7b3306}.s-out{background:var(--soft);color:var(--mute);border:1px solid var(--line)}.s-won{background:#dcfce7;color:#0d542b}
+.dark .s-track{background:#1c398e;color:#dbeafe}.dark .s-risk{background:#7b3306;color:#fef3c6}.dark .s-won{background:#0d542b;color:#dcfce7}
+.prize{padding-bottom:16px;margin-bottom:16px;border-bottom:2px solid var(--line)}
+.terms{margin:0;font-size:14px;font-weight:500}
+.track{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ring{width:24px;height:24px;flex:none}
+.ring .rt{color:color-mix(in srgb,var(--fg) 10%,transparent)}
+.prog{position:relative;flex:1;height:8px;border-radius:999px;background:var(--soft);overflow:hidden}
+.prog>span{position:absolute;inset:0 auto 0 0;background:var(--run);border-radius:999px;transition:width .8s ease-out}
+.tc{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.bar{position:relative;height:12px;border-radius:999px;background:var(--soft);border:1px solid var(--line);overflow:hidden}
+.bar>span{position:absolute;inset:0 auto 0 0;background:var(--run);border-radius:999px;transition:width .8s cubic-bezier(.3,1.3,.5,1)}
+.bar>i{position:absolute;top:0;bottom:0;width:2px;background:var(--card);opacity:.9}
+.status{display:flex;gap:8px;align-items:flex-start;margin-top:12px;font-weight:500}
+.status svg{margin-top:1px}
+
+/* Micro calendar */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}
+.stat{border:2px solid var(--line);border-radius:12px;padding:8px 12px;display:flex;align-items:center;gap:10px}
+.stat .num{font-size:20px;font-weight:800;line-height:1}
+.stat .lab{font-size:12px;color:var(--mute)}
+.mc{display:grid;grid-template-columns:repeat(7,1fr);row-gap:4px;text-align:center}
+.mc .wd{font-size:11px;font-weight:600;color:var(--mute);padding-bottom:4px}
+.mc .c{position:relative;height:34px;display:grid;place-items:center;font-weight:600;font-size:13px;font-variant-numeric:tabular-nums}
+.mc .c>b{position:relative;z-index:1;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;font-weight:600}
+.mc .c.on::before{content:"";position:absolute;top:3px;bottom:3px;left:4px;right:4px;background:var(--run);border-radius:999px}
+.mc .c.on.jl::before{left:0;border-top-left-radius:0;border-bottom-left-radius:0}
+.mc .c.on.jr::before{right:0;border-top-right-radius:0;border-bottom-right-radius:0}
+.mc .c.on>b{color:var(--run-fg)}
+.mc .c.miss>b{color:var(--mute);border:1.5px dashed var(--line)}
+.mc .c.off{color:var(--mute);opacity:.45}
+.mc .c.today>b{box-shadow:0 0 0 2px var(--acc-fg)}
+.mc .c.on.today>b{box-shadow:0 0 0 2px #fff}
+.mc .c .star{position:absolute;right:2px;top:0;width:12px;height:12px;color:#f59e0b;z-index:2}
+.mc .c.fresh::before{animation:pillin .6s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes pillin{from{transform:scaleX(.2);opacity:0}}
+.teaser{display:flex;align-items:center;gap:12px;border-top:2px solid var(--line);margin-top:14px;padding-top:14px}
+.teaser .ti{color:var(--c);}
+.teaser p{margin:0}
+.teaser .tt{font-weight:600}
+.timer{font-variant-numeric:tabular-nums}
+
+/* Tabs, like the platform's Tabs size="md": a muted track with the active tab raised on it. */
+.tabs{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-bottom:16px}
+.tabs button{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:36px;border:2px solid transparent;border-radius:9px;background:none;font-weight:600;font-size:13px;color:var(--mute);cursor:pointer;white-space:nowrap;padding:0 8px}
+.tabs button[aria-selected=true]{background:var(--card);border-color:var(--line);color:var(--fg)}
+.tabs .count{font-size:11px;background:var(--acc);color:var(--acc-fg);border-radius:999px;padding:0 6px;line-height:18px}
+.panel{height:300px;overflow-y:auto;overscroll-behavior:contain;margin-right:-8px;padding-right:8px;scrollbar-width:thin}
+.when{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
+.dn{display:inline-block;min-width:28px;font:800 16px/1 Manrope,sans-serif;font-variant-numeric:tabular-nums}
+.dr{min-height:52px}
+.dr-today .dn{color:var(--acc-fg)}
+.dr-locked .dn{color:var(--mute)}
+.dr .btn{padding:6px 12px}
+.dr .gt b.row{gap:6px}
+.dr .gt b .i{width:16px;height:16px;flex:none}
+.panel .gifts{margin-top:0}
+/* calendar-list-view.tsx: section "border-b-2 border-subtle py-4", sticky header "py-2 bg-background",
+   h2 "text-lg font-medium tracking-tight", Today "text-destructive". */
+.cal .day{border-bottom:2px solid var(--line);padding:16px 0}
+.cal .day:first-child{padding-top:0}
+.cal .day:last-child{border-bottom:0}
+.cal .dh{position:sticky;top:0;z-index:2;margin:0 -8px;padding:8px;background:var(--card);font-size:18px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.cal .dh{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cal .dh .t{color:var(--c-missed)}
+/* "text-xs tabular-nums text-muted-foreground" */
+.cal .dm{font-size:12px;font-weight:400;letter-spacing:0;color:var(--mute)}
+/* calendar-day-list.tsx showTimes row: "-mx-2 grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3
+   rounded-lg px-2 py-3 hover:bg-muted", bar "h-7 w-1 rounded-full", title "truncate text-sm font-medium". */
+.cal .ev{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:12px;margin:0 -8px;padding:12px 8px;border-radius:8px}
+.cal .ev:hover{background:var(--soft)}
+.cal .cbar{width:4px;height:28px;border-radius:999px}
+.et{display:flex;align-items:center;gap:8px;min-width:0;font-size:14px;font-weight:500}
+.et .i{width:20px;height:20px;flex:none}
+.et .tx{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.et .new{flex:none;margin:0;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:500;background:var(--acc);color:var(--acc-fg)}
+.gl{list-style:none;margin:0;padding:0}
+.gr{display:grid;grid-template-columns:24px minmax(0,1fr) auto;align-items:center;gap:12px;margin:0 -8px;padding:12px 8px;border-radius:8px}
+.gr:hover{background:var(--soft)}
+.gr.fresh{animation:fresh 1.6s ease-out}
+.gn{font-size:14px;font-weight:500;color:var(--mute);font-variant-numeric:tabular-nums}
+.gs{font-size:12px;color:var(--mute);white-space:nowrap}
+/* The empty day: "py-2 text-sm text-muted-foreground" ("Nothing planned"). */
+.cal .empty{margin:0;padding:8px 0;font-size:14px;color:var(--mute)}
+/* Button size sm, rounded full. */
+.btn.pill{border-radius:999px;height:32px;padding:0 12px}
+.btn.secondary.pill{padding:0 12px}
+
+/* Gifts list */
+.gifts{list-style:none;margin:12px 0 0;padding:0;display:grid}
+.gifts li{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.gifts li:first-child{border-top:0}
+.gifts .gt{flex:1;min-width:0}
+.gifts .gt b{display:block;font-weight:600}
+.gifts .gt span{font-size:12px;color:var(--mute)}
+.gifts .new{background:var(--acc);color:var(--acc-fg);border-radius:6px;padding:1px 6px;font-size:11px;font-weight:600;margin-left:6px}
+.gifts li.fresh{animation:fresh 1.6s ease-out}
+@keyframes fresh{from{background:var(--acc)}}
+.ic-energy{color:var(--c-energy)}.ic-reset{color:var(--c-reset)}.ic-freeze{color:var(--c-freeze)}.ic-xp{color:var(--c-xp)}.ic-look{color:var(--c-look)}.ic-unlock{color:var(--c-unlock)}.ic-friend{color:var(--c-friend)}.ic-missed{color:var(--c-missed)}.ic-jojo{color:var(--c-jojo)}.ic-outfit{color:var(--c-outfit)}.ic-key{color:var(--c-key)}
+.empty{margin:12px 0 0;color:var(--mute)}
+.linkbtn{border:0;background:none;color:var(--acc-fg);font-weight:600;cursor:pointer;padding:8px 0 0}
+
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);opacity:0;z-index:60;display:flex;align-items:center;gap:10px;background:#fff;color:#0a0a0a;border:2px solid #e5e5e5;border-radius:12px;padding:10px 14px;font-weight:500;transition:.25s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{color:#16a34a;flex:none;align-self:flex-start;margin-top:2px}
+.toast b{display:block;font-weight:600}
+.toast span{display:block;color:#525252;font-size:14px;max-width:320px}
+.toast span:empty{display:none}
+.tally{font-family:Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums;margin-left:4px}
+.snowlayer{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50}
+.p{position:absolute;left:0;top:0;border-radius:50%;background:#fff;border:1.5px solid #74d4ff;will-change:transform}
+.p.f{border:0;background:none}
+
+@media (prefers-reduced-motion:reduce){
+  .prize-art .lid,.prize-art .spk,.prize-art .gsnow circle,.npc,.flake,.sf,.flame,.ember,.puff,.twinkle,.gondola,.choo,.shoot,.gj.wander,.gj.skate,.mc .c.fresh::before,.gifts li.fresh,.gr.fresh{animation:none}
+  .flake,.sf{display:none}
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="IconGift1" viewBox="0 0 24 24" fill="none"><path d="M19 11.7324V18C19 19.1046 18.1046 20 17 20H7C5.89543 20 5 19.1046 5 18V11.7324M19 11.7324V11.5M19 11.7324C19.5978 11.3866 20 10.7403 20 10C20 8.89543 19.1046 8 18 8H6C4.89543 8 4 8.89543 4 10C4 10.7403 4.4022 11.3866 5 11.7324M19 11.7324C18.7058 11.9026 18.3643 12 18 12H6C5.63571 12 5.29417 11.9026 5 11.7324M5 11.5V11.7324M12 8V6.33333M12 8H10.3333C8.49238 8 7 6.50762 7 4.66667C7 3.74619 7.74619 3 8.66667 3C10.5076 3 12 4.49238 12 6.33333M12 8H13.6667C15.5076 8 17 6.50762 17 4.66667C17 3.74619 16.2538 3 15.3333 3C13.4924 3 12 4.49238 12 6.33333M12 8V20" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="IconLightning" viewBox="0 0 24 24" fill="none"><path d="M4.11593 12.2764L8.61593 3.27639C8.70063 3.107 8.87376 3 9.06315 3H17.121C17.5097 3 17.7497 3.42399 17.5498 3.75725L15.4585 7.24275C15.2585 7.57601 15.4986 8 15.8872 8H20.6909C21.1505 8 21.3666 8.56776 21.0235 8.87338L7.38117 21.0236C7.00034 21.3628 6.41568 20.981 6.57301 20.4959L8.79194 13.6543C8.8967 13.3312 8.6559 13 8.31633 13H4.56314C4.19145 13 3.94971 12.6088 4.11593 12.2764Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconSnowFlakes" viewBox="0 0 24 24" fill="none"><path d="M12 18.5V5.5L9.5 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 5.5L14.5 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 21L12 18.5L14.5 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.6265 15.25L6.36819 8.75L2.95312 9.66506" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.36819 8.74996L5.45312 5.3349" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18.5401 18.665L17.625 15.25L21.0401 14.3349" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M17.6265 8.75L6.36819 15.25L5.45312 18.6651" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.36819 15.25L2.95312 14.3349" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.0401 9.66503L17.625 8.74996L18.5401 5.3349" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconCalendarDays" viewBox="0 0 24 24" fill="none"><path d="M6 4V3C4.34315 3 3 4.34315 3 6H4H5C5 5.44772 5.44772 5 6 5V4ZM6 4V5H18V4V3H6V4ZM18 4V5C18.5523 5 19 5.44772 19 6H20H21C21 4.34315 19.6569 3 18 3V4ZM20 6H19V8H20H21V6H20ZM20 8H19V18H20H21V8H20ZM20 18H19C19 18.5523 18.5523 19 18 19V20V21C19.6569 21 21 19.6569 21 18H20ZM18 20V19H6V20V21H18V20ZM6 20V19C5.44772 19 5 18.5523 5 18H4H3C3 19.6569 4.34315 21 6 21V20ZM4 18H5V8H4H3V18H4ZM4 8H5V6H4H3V8H4Z" fill="currentColor"/><path d="M4 8H20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M9.25 12C9.25 12.6904 8.69036 13.25 8 13.25C7.30964 13.25 6.75 12.6904 6.75 12C6.75 11.3096 7.30964 10.75 8 10.75C8.69036 10.75 9.25 11.3096 9.25 12Z" fill="currentColor"/><path d="M17.25 12C17.25 12.6904 16.6904 13.25 16 13.25C15.3096 13.25 14.75 12.6904 14.75 12C14.75 11.3096 15.3096 10.75 16 10.75C16.6904 10.75 17.25 11.3096 17.25 12Z" fill="currentColor"/><path d="M13.25 12C13.25 12.6904 12.6904 13.25 12 13.25C11.3096 13.25 10.75 12.6904 10.75 12C10.75 11.3096 11.3096 10.75 12 10.75C12.6904 10.75 13.25 11.3096 13.25 12Z" fill="currentColor"/><path d="M9.25 16C9.25 16.6904 8.69036 17.25 8 17.25C7.30964 17.25 6.75 16.6904 6.75 16C6.75 15.3096 7.30964 14.75 8 14.75C8.69036 14.75 9.25 15.3096 9.25 16Z" fill="currentColor"/><path d="M13.25 16C13.25 16.6904 12.6904 17.25 12 17.25C11.3096 17.25 10.75 16.6904 10.75 16C10.75 15.3096 11.3096 14.75 12 14.75C12.6904 14.75 13.25 15.3096 13.25 16Z" fill="currentColor"/></symbol>
+<symbol id="IconCircleCheck" viewBox="0 0 24 24" fill="none"><path d="M15 9.5L10.5 15L8.5 13M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconLock" viewBox="0 0 24 24" fill="none"><path d="M5 12C5 10.8954 5.89543 10 7 10H17C18.1046 10 19 10.8954 19 12V19C19 20.1046 18.1046 21 17 21H7C5.89543 21 5 20.1046 5 19V12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 9.5V7C16 4.79086 14.2091 3 12 3C9.79086 3 8 4.79086 8 7V9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 14V17" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconStar" viewBox="0 0 24 24" fill="none"><path d="M11.5288 2.29524C11.7179 1.90159 12.2821 1.90159 12.4712 2.29524L14.9458 7.44648C15.0219 7.60491 15.1735 7.71434 15.3487 7.73728L21.0456 8.4832C21.4809 8.5402 21.6552 9.07312 21.3368 9.37342L17.1693 13.303C17.0412 13.4238 16.9832 13.6009 17.0154 13.7735L18.0616 19.3857C18.1416 19.8146 17.6852 20.144 17.2993 19.9359L12.249 17.2133C12.0937 17.1296 11.9063 17.1296 11.751 17.2133L6.70073 19.9359C6.3148 20.144 5.85841 19.8146 5.93837 19.3857L6.98459 13.7735C7.01677 13.6009 6.95885 13.4238 6.83068 13.303L2.66324 9.37342C2.34476 9.07312 2.51909 8.5402 2.95444 8.4832L8.65127 7.73728C8.82648 7.71434 8.97811 7.60491 9.05422 7.44648L11.5288 2.29524Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconSparkle3" viewBox="0 0 24 24" fill="none"><path d="M14.8309 8.02036L13.2231 3.84001C13.0284 3.33393 12.5422 3 12 3C11.4578 3 10.9716 3.33393 10.7769 3.84001L9.16909 8.02036C8.96594 8.54854 8.54854 8.96594 8.02036 9.16909L3.84001 10.7769C3.33393 10.9716 3 11.4578 3 12C3 12.5422 3.33393 13.0284 3.84001 13.2231L8.02036 14.8309C8.54854 15.0341 8.96594 15.4515 9.16909 15.9796L10.7769 20.16C10.9716 20.6661 11.4578 21 12 21C12.5422 21 13.0284 20.6661 13.2231 20.16L14.8309 15.9796C15.0341 15.4515 15.4515 15.0341 15.9796 14.8309L20.16 13.2231C20.6661 13.0284 21 12.5422 21 12C21 11.4578 20.6661 10.9716 20.16 10.7769L15.9796 9.16909C15.4515 8.96594 15.0341 8.54854 14.8309 8.02036Z" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="IconPeopleAdd" viewBox="0 0 24 24" fill="none"><path d="M15.5 6.5C15.5 8.433 13.933 10 12 10C10.067 10 8.5 8.433 8.5 6.5C8.5 4.567 10.067 3 12 3C13.933 3 15.5 4.567 15.5 6.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.0011 13.2499C13.3739 13.0868 12.7051 13 12.0011 13C8.60997 13 6.03711 15.0143 4.9836 17.8629C4.5748 18.9682 5.51944 20 6.69796 20H11.0011" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 15V18M18 18V21M18 18H15M18 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconBook" viewBox="0 0 24 24" fill="none"><path d="M9 6C8.44772 6 8 6.44772 8 7C8 7.55228 8.44772 8 9 8V6ZM15 8C15.5523 8 16 7.55228 16 7C16 6.44772 15.5523 6 15 6V8ZM9 10C8.44772 10 8 10.4477 8 11C8 11.5523 8.44772 12 9 12V10ZM12 12C12.5523 12 13 11.5523 13 11C13 10.4477 12.5523 10 12 10V12ZM7 4H17V2H7V4ZM18 5V19H20V5H18ZM17 20H7V22H17V20ZM6 19V5H4V19H6ZM7 20C6.44771 20 6 19.5523 6 19H4C4 20.6569 5.34315 22 7 22V20ZM18 19C18 19.5523 17.5523 20 17 20V22C18.6569 22 20 20.6569 20 19H18ZM17 4C17.5523 4 18 4.44772 18 5H20C20 3.34315 18.6569 2 17 2V4ZM7 2C5.34315 2 4 3.34315 4 5H6C6 4.44772 6.44772 4 7 4V2ZM18 12V15H20V12H18ZM17 16H7V18H17V16ZM7 22H10V20H7V22ZM7 16C5.34315 16 4 17.3431 4 19H6C6 18.4477 6.44772 18 7 18V16ZM18 15C18 15.5523 17.5523 16 17 16V18C18.6569 18 20 16.6569 20 15H18ZM9 8H15V6H9V8ZM9 12H12V10H9V12Z" fill="currentColor"/></symbol>
+<symbol id="IconHatSparkle" viewBox="0 0 24 24" fill="none"><path d="M18 13V18.6611C18 19.4634 17.5229 20.2 16.7497 20.4143C15.4214 20.7824 13.7785 21 12 21C10.2215 21 8.57864 20.7824 7.25031 20.4143C6.47712 20.2 6 19.4634 6 18.6611V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 11C20 12.1046 16.4183 13 12 13C7.58172 13 4 12.1046 4 11C4 9.89543 7.58172 9 12 9C16.4183 9 20 9.89543 20 11Z" stroke="currentColor" stroke-width="2"/><path d="M13.5528 1.89454C13.7371 1.52602 14.2631 1.52605 14.4474 1.89454L14.9259 2.85065C14.9743 2.94741 15.0528 3.02591 15.1496 3.07429L16.1057 3.55283C16.4742 3.7371 16.4742 4.26313 16.1057 4.4474L15.1496 4.92594C15.0528 4.97433 14.9743 5.05282 14.9259 5.14959L14.4474 6.10569C14.2631 6.47423 13.7371 6.47423 13.5528 6.10569L13.0743 5.14959C13.0259 5.05282 12.9474 4.97433 12.8506 4.92594L11.8945 4.4474C11.5261 4.26311 11.526 3.73709 11.8945 3.55283L12.8506 3.07429C12.9474 3.02591 13.0259 2.94741 13.0743 2.85065L13.5528 1.89454Z" fill="currentColor"/><path d="M9.35797 3.21497C9.21044 2.92058 8.78961 2.92048 8.64217 3.21497L8.22617 4.04695C8.18747 4.12436 8.12488 4.18695 8.04747 4.22565L7.21546 4.64165C6.92096 4.78908 6.92107 5.2099 7.21546 5.35743L8.04747 5.77342L8.10313 5.80662C8.15513 5.84416 8.19716 5.89422 8.22617 5.95212L8.40292 6.30659L8.64217 6.7841C8.78041 7.06056 9.15955 7.07791 9.3277 6.83586L9.35797 6.7841L9.77397 5.95212C9.81266 5.87482 9.87537 5.8121 9.95268 5.77342L10.3072 5.59569L10.7847 5.35743C11.0795 5.21001 11.0795 4.78904 10.7847 4.64165L9.95268 4.22565C9.89478 4.19665 9.84472 4.15461 9.80718 4.10261L9.77397 4.04695L9.35797 3.21497Z" fill="currentColor"/></symbol>
+<symbol id="IconClock" viewBox="0 0 24 24" fill="none"><path d="M12 8V12L14.5 14.5M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconArrowRight" viewBox="0 0 24 24" fill="none"><path d="M14 6L20 12L14 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 12H4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconHammer" viewBox="0 0 24 24" fill="none"><path d="M6.70694 14.7929C6.31641 15.1834 5.68325 15.1834 5.29272 14.7929L2.45696 11.9571C2.06643 11.5666 2.06643 10.9334 2.45696 10.5429L9.70694 3.29289C9.89447 3.10536 10.1488 3 10.414 3L14.0857 3C14.3509 3 14.6052 3.10536 14.7928 3.29289L15.7927 4.29286C16.1832 4.68338 16.1832 5.31655 15.7927 5.70707L6.70694 14.7929Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 12.5L16.3358 19.3358C17.1168 20.1168 18.3832 20.1168 19.1642 19.3358L19.3358 19.1642C20.1168 18.3832 20.1168 17.1168 19.3358 16.3358L12.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconPets" viewBox="0 0 24 24" fill="none"><path d="M14 20.0427C13 19.1384 11 19.1384 10.131 20.0427C9.21064 20.8314 8.10982 21.4812 6.98623 20.5183C3.78034 17.771 9.17473 11 12 11C14.8253 11 20.2197 17.771 17.0138 20.5183C15.8902 21.4812 14.9203 20.8314 14 20.0427Z" stroke="currentColor" stroke-width="2"/><path d="M10.497 5.56645C10.5487 6.94666 9.92033 8.0358 9.09355 7.9991C8.26676 7.9624 7.55463 6.81377 7.50297 5.43355C7.45131 4.05334 8.07967 2.9642 8.90645 3.0009C9.73324 3.0376 10.4454 4.18623 10.497 5.56645Z" stroke="currentColor" stroke-width="2"/><path d="M13.503 5.56645C13.4513 6.94666 14.0797 8.0358 14.9065 7.9991C15.7332 7.9624 16.4454 6.81377 16.497 5.43355C16.5487 4.05334 15.9203 2.9642 15.0935 3.0009C14.2668 3.0376 13.5546 4.18623 13.503 5.56645Z" stroke="currentColor" stroke-width="2"/><path d="M5.93546 9.0198C6.1751 10.2558 5.72668 11.3609 4.9339 11.488C4.14112 11.6152 3.30418 10.7162 3.06454 9.4802C2.8249 8.24417 3.27332 7.13912 4.0661 7.01198C4.85888 6.88485 5.69582 7.78378 5.93546 9.0198Z" stroke="currentColor" stroke-width="2"/><path d="M20.9355 9.4802C20.6958 10.7162 19.8589 11.6152 19.0661 11.488C18.2733 11.3609 17.8249 10.2558 18.0645 9.0198C18.3042 7.78378 19.1411 6.88485 19.9339 7.01198C20.7267 7.13912 21.1751 8.24417 20.9355 9.4802Z" stroke="currentColor" stroke-width="2"/></symbol>
+<symbol id="IconKey1" viewBox="0 0 24 24" fill="none"><path d="M20.8002 9.8753L20.0194 10.5L20.0194 10.5L20.8002 9.8753ZM22.0002 11.3753L21.2194 12V12L22.0002 11.3753ZM22.0002 12.6247L21.2194 12V12L22.0002 12.6247ZM20.8002 14.1247L20.0194 13.5L20.0194 13.5L20.8002 14.1247ZM18 14.5L17.5528 15.3944C17.6916 15.4639 17.8448 15.5 18 15.5V14.5ZM16 13.5L16.4472 12.6056C16.1657 12.4648 15.8343 12.4648 15.5528 12.6056L16 13.5ZM14 14.5V15.5C14.1552 15.5 14.3084 15.4639 14.4472 15.3944L14 14.5ZM11.0141 9.01843L11.8165 8.42152L11.8165 8.42152L11.0141 9.01843ZM11.0141 14.9816L10.2118 14.3847V14.3847L11.0141 14.9816ZM6.5 12C6.5 11.7239 6.72386 11.5 7 11.5V13.5C7.82843 13.5 8.5 12.8284 8.5 12H6.5ZM7 11.5C7.27614 11.5 7.5 11.7239 7.5 12H5.5C5.5 12.8284 6.17157 13.5 7 13.5V11.5ZM7.5 12C7.5 12.2761 7.27614 12.5 7 12.5V10.5C6.17157 10.5 5.5 11.1716 5.5 12H7.5ZM7 12.5C6.72386 12.5 6.5 12.2761 6.5 12H8.5C8.5 11.1716 7.82843 10.5 7 10.5V12.5ZM6.5 13H7.5V11H6.5V13ZM7 16C4.79086 16 3 14.2091 3 12H1C1 15.3137 3.68629 18 7 18V16ZM3 12C3 9.79086 4.79086 8 7 8V6C3.68629 6 1 8.68629 1 12H3ZM20.0194 10.5L21.2194 12L22.7811 10.7506L21.5811 9.25061L20.0194 10.5ZM21.2194 12L20.0194 13.5L21.5811 14.7494L22.7811 13.2494L21.2194 12ZM20.0194 13.5H18V15.5H20.0194V13.5ZM18.4472 13.6056L16.4472 12.6056L15.5528 14.3944L17.5528 15.3944L18.4472 13.6056ZM15.5528 12.6056L13.5528 13.6056L14.4472 15.3944L16.4472 14.3944L15.5528 12.6056ZM11.9079 10.5H20.0194V8.5H11.9079V10.5ZM7 8C8.31459 8 9.48107 8.63311 10.2118 9.61533L11.8165 8.42152C10.7246 6.9539 8.97356 6 7 6V8ZM14 13.5H11.9079V15.5H14V13.5ZM10.2118 14.3847C9.48107 15.3669 8.31459 16 7 16V18C8.97356 18 10.7246 17.0461 11.8165 15.5785L10.2118 14.3847ZM11.9079 13.5C11.1751 13.5 10.5749 13.8967 10.2118 14.3847L11.8165 15.5785C11.8445 15.5408 11.8734 15.5183 11.8929 15.5074C11.9106 15.4976 11.9148 15.5 11.9079 15.5V13.5ZM20.0194 13.5L20.0194 13.5V15.5C20.6269 15.5 21.2016 15.2238 21.5811 14.7494L20.0194 13.5ZM11.9079 8.5C11.9148 8.5 11.9106 8.50239 11.8929 8.49258C11.8734 8.48172 11.8445 8.45923 11.8165 8.42152L10.2118 9.61533C10.5749 10.1033 11.1751 10.5 11.9079 10.5V8.5ZM21.2194 12V12L22.7811 13.2494C23.3655 12.519 23.3655 11.481 22.7811 10.7506L21.2194 12ZM21.5811 9.25061C21.2016 8.77618 20.6269 8.5 20.0194 8.5V10.5L20.0194 10.5L21.5811 9.25061Z" fill="currentColor"/></symbol>
+<symbol id="IconImages1" viewBox="0 0 24 24" fill="none"><path d="M4 14.2105L6.84488 12.0821C7.66137 11.5378 8.75215 11.6663 9.41987 12.3853C10.9123 13.9926 12.6426 15.4538 15 15.4538C17.1727 15.4538 18.6125 14.6485 20 13.261M6 20H18C19.1046 20 20 19.1046 20 18V6C20 4.89543 19.1046 4 18 4H6C4.89543 4 4 4.89543 4 6V18C4 19.1046 4.89543 20 6 20ZM17 9C17 10.1046 16.1046 11 15 11C13.8954 11 13 10.1046 13 9C13 7.89543 13.8954 7 15 7C16.1046 7 17 7.89543 17 9Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+<symbol id="IconApps" viewBox="0 0 24 24" fill="none"><path d="M4 7C4 8.65685 5.34315 10 7 10C8.65685 10 10 8.65685 10 7C10 5.34315 8.65685 4 7 4C5.34315 4 4 5.34315 4 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17C4 18.6569 5.34315 20 7 20C8.65685 20 10 18.6569 10 17C10 15.3431 8.65685 14 7 14C5.34315 14 4 15.3431 4 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 7C14 8.65685 15.3431 10 17 10C18.6569 10 20 8.65685 20 7C20 5.34315 18.6569 4 17 4C15.3431 4 14 5.34315 14 7Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14 17C14 18.6569 15.3431 20 17 20C18.6569 20 20 18.6569 20 17C20 15.3431 18.6569 14 17 14C15.3431 14 14 15.3431 14 17Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconLoader" viewBox="0 0 24 24" fill="none"><path d="M12.0003 3V6M12.0003 18V21M5.63634 5.63604L7.75766 7.75736M16.2429 16.2426L18.3643 18.364M3 12.0007H6M18 12.0007H21M5.63634 18.364L7.75766 16.2426M16.2429 7.75736L18.3643 5.63604" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="proto" role="toolbar" aria-label="Prototype controls">
+  <span class="tag">Prototype</span>
+  <div class="grp"><b>Theme</b><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="both">Side by side</button></div></div>
+  <div class="grp"><b>Device</b><div class="seg" data-k="device"><button data-v="laptop">Laptop</button><button data-v="phone">Phone</button></div></div>
+  <div class="grp"><b>Plan</b><div class="seg" data-k="plan"><button data-v="free">Free</button><button data-v="lite">Lite</button><button data-v="pro">Pro</button></div></div>
+  <div class="grp"><label for="day"><b>Today</b></label><input id="day" type="range" min="1" max="25"><output id="dayout"></output></div>
+  <div class="grp"><label for="missed"><b>Earlier doors not opened</b></label><select id="missed"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+  <button class="ghost" id="replay" type="button">Close today's door</button>
+</div>
+
+<div class="stage" id="stage"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"><svg class="i"><use href="#IconCircleCheck"/></svg><div><b></b><span></span></div></div>
+<div class="snowlayer" id="snow"></div>
+<script src="rive/rive.js"></script>
+<script src="rive/jojo-master.js"></script>
+
+<script>
+const GIFTS=[
+// The team gift list (Advent calendar gift list artifact). free: the Free plan; paid: Lite, Pro and Plus.
+{d:1,all:{t:"energy",g:"2 Energy"}},
+{d:2,all:{t:"energy",g:"1 Energy"}},
+{d:3,all:{t:"freeze",g:"Streak freeze",p:"a streak freeze"}},
+{d:4,all:{t:"energy",g:"2 Energy"}},
+{d:5,all:{t:"outfit",g:"Study pet outfit 1",p:"a new study pet outfit"}},
+{d:6,all:{t:"look",i:"IconImages1",g:"Let it snow background",p:"the Let it snow background"}},
+{d:7,all:{t:"look",g:"Christmas hat",p:"a Christmas hat for your avatar"}},
+{d:8,all:{t:"xp",g:"Double XP pass, 24 hours",p:"a Double XP pass for 24 hours"}},
+{d:9,free:{t:"key",g:"1 key",p:"a key that unlocks one thing forever"},paid:{t:"friend",g:"Gift a friend 2 Energy",p:"2 Energy to gift a friend"}},
+{d:10,all:{t:"outfit",g:"Study pet outfit 2",p:"a new study pet outfit"}},
+{d:11,all:{t:"freeze",g:"Streak freeze",p:"a streak freeze"}},
+{d:12,all:{t:"look",i:"IconLoader",g:"Santa Jojo loading screen",p:"the Santa Jojo loading screen"}},
+{d:13,all:{t:"xp",g:"Double XP pass, 24 hours",p:"a Double XP pass for 24 hours"}},
+{d:14,free:{t:"key",g:"1 key",p:"a key that unlocks one thing forever"},paid:{t:"friend",g:"Gift a friend 3 Energy",p:"3 Energy to gift a friend"}},
+{d:15,all:{t:"outfit",g:"Study pet outfit 3",p:"a new study pet outfit"}},
+{d:16,free:{t:"energy",g:"4 Energy"},paid:{t:"friend",g:"Gift a friend 4 Energy",p:"4 Energy to gift a friend"}},
+{d:17,all:{t:"xp",g:"Double XP pass, 48 hours",p:"a Double XP pass for 48 hours"}},
+{d:18,all:{t:"look",i:"IconApps",g:"Christmas app icon",p:"a Christmas app icon"}},
+{d:19,all:{t:"xp",g:"Triple XP pass, 24 hours",p:"a Triple XP pass for 24 hours"}},
+{d:20,all:{t:"outfit",g:"Study pet outfit 4",p:"a new study pet outfit"}},
+{d:21,free:{t:"key",g:"1 key",p:"a key that unlocks one thing forever"},paid:{t:"friend",g:"Gift a friend 5 Energy",p:"5 Energy to gift a friend"}},
+{d:22,all:{t:"freeze",g:"Streak freeze",p:"a streak freeze"}},
+{d:23,free:{t:"energy",g:"5 Energy"},paid:{t:"friend",g:"Gift a friend 5 Energy",p:"5 Energy to gift a friend"}},
+{d:24,all:{t:"xp",g:"Triple XP pass, 48 hours",p:"a Triple XP pass for 48 hours"}},
+{d:25,all:{t:"jojo",g:"Mystery gift",p:"the mystery gift"}}
+];
+// The toast after opening a door names the gift, then teases the next door with a riddle.
+// Door 5 is the first fifth door, so its riddle gives away the pattern.
+const RIDDLES={
+1:"Tomorrow's gift is small, but it still sparks.",
+2:"Tomorrow, something cold keeps your streak warm.",
+3:"Tomorrow sparks twice.",
+4:"Tomorrow, someone with paws gets something new to wear.",
+5:"Keep counting in fives. Every fifth door, your study pet gets dressed up.",
+6:"Tomorrow's gift sits on your head and isn't a thought.",
+7:"Tomorrow, everything you do counts twice.",
+8:"Tomorrow's gift is better shared, or it opens something for good.",
+9:"Ten is a fifth door. You know who gets dressed up.",
+10:"Tomorrow, ice that saves the day you miss.",
+11:"Tomorrow, even waiting wears a red hat.",
+12:"Tomorrow counts twice again.",
+13:"Tomorrow fits in a pocket, or in a friend's.",
+14:"Fifteen is a fifth door. The wardrobe grows.",
+15:"Tomorrow crackles four times over.",
+16:"Tomorrow counts twice, for two whole days.",
+17:"Tomorrow, your home screen puts on a hat.",
+18:"Tomorrow, everything counts three times.",
+19:"Twenty is a fifth door. Paws, again.",
+20:"Tomorrow fits in a pocket, or in a friend's.",
+21:"Tomorrow, ice for the Christmas break.",
+22:"Tomorrow crackles five times over.",
+23:"Tomorrow counts three times, for two whole days.",
+24:"The last fifth door. Something with antlers, yours to keep.",
+25:"That's every door. Merry Christmas!"
+};
+// The real calendar's layout (advent-calendar.tsx DOORS), with the winter art in place of the holly.
+const DOORS=[
+{tone:"green"},{tone:"red",span:"wide",cap:"wide"},{tone:"lilac"},
+{tone:"green",span:"tallSingle",art:["TreeJojo","a-tree"]},
+{tone:"lilac"},{tone:"red",span:"tall",art:["Snowman","a-snowman"]},
+{tone:"pine"},{tone:"violet",span:"wide",art:["Campfire","a-fire"]},
+{tone:"violet",cap:"small"},{tone:"violet"},{tone:"red"},
+{tone:"lilac",art:["snowy-pine","a-pine"]},{tone:"red"},
+{tone:"lilac",span:"tall",art:["CandyCaneRed","a-cane"],cap:"small"},
+{tone:"lilac",cap:"small"},{tone:"red"},{tone:"pine",span:"wide",scene:"winter-hills"},
+{tone:"green",icicle:1},{tone:"violet"},{tone:"green",icicle:1},
+{tone:"red",span:"tall"},{tone:"lilac"},
+{tone:"lilac",span:"wide",art:["CandyCaneLying","a-lying"],cap:"wide",chipLeft:1},
+{tone:"green",span:"pair"},{tone:"red",span:"last",art:["StarJojo","a-star"],cap:"wide"}
+];
+const ICON={energy:"IconLightning",reset:"IconLightning",freeze:"IconSnowFlakes",xp:"IconSparkle3",look:"IconHatSparkle",unlock:"IconBook",friend:"IconGift1",key:"IconKey1",outfit:"IconPets",missed:"IconCalendarDays",jojo:"IconPets"};
+const iconOf=(g)=>g.i||ICON[g.t];
+const MISS_ORDER=[4,9,12,7,13,2];
+const WIN=20,LAST=25;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const S={theme:"light",device:"laptop",plan:"free",day:16,missed:2,opened:false,drifts:[],acted:{},showAll:false,tab:"upcoming",showAllUp:false,rescued:{},fresh:0,busy:false};
+
+const ic=(n,cls="i")=>`<svg class="${cls}" aria-hidden="true"><use href="#${n}"/></svg>`;
+// Door 25's gift stays a mystery until that door is opened.
+const REVEAL={t:"jojo",g:"Reindeer fit",p:"the reindeer fit, a winter study pet outfit to keep"};
+const shown=(d)=>d===LAST&&status(LAST)==="claimed"?REVEAL:giftFor(d);
+const giftFor=(d)=>{const r=GIFTS[d-1];return r.all||(S.plan==="free"?r.free:r.paid)};
+const phrase=(g)=>g.p||g.g;
+const missedDays=()=>MISS_ORDER.filter(d=>d<S.day).slice(0,S.missed).filter(d=>!S.rescued[d]);
+const status=(d)=>{const m=missedDays();if(d<S.day)return m.includes(d)?"missed":"claimed";if(d===S.day)return S.opened?"claimed":"today";return"locked"};
+const claimed=()=>{const o=[];for(let d=1;d<=LAST;d++)if(status(d)==="claimed")o.push(d);return o};
+const dateName=(d)=>new Date(Date.UTC(2026,11,d)).toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"});
+const added=(g)=>g.t==="energy"?`${g.g} added`:g.t==="freeze"?"Streak freeze added":g.t==="jojo"?"Reindeer fit unlocked":g.t==="outfit"?`${g.g} unlocked`:g.t==="xp"?`${g.g.split(",")[0]} is on`:g.t==="friend"?`${g.g.replace("Gift a friend ","")} ready to gift`:`${g.g} added`;
+
+// Little Jojos who wander the path at their own pace (size, seconds per crossing, start offset).
+// Moving things are timed from page load, so a re-render picks each one up where it was.
+const T=()=>performance.now()/1000;
+const npc=(size,secs,offset,reverse)=>`<img class="npc ${size}" src="art/${reduce?"jojo-xmas-walk-1":"jojo-xmas-walk"}.svg" style="animation-duration:${secs}s;animation-delay:-${((T()+offset)%(2*secs)).toFixed(2)}s${reverse?";animation-direction:alternate-reverse":""}" alt="">`;
+// Steady snowfall over the calendar.
+const snowfall=()=>reduce?"":`<div class="snowfall" aria-hidden="true">${Array.from({length:44},(_,i)=>{
+  const s=3+((i*7)%5),dur=11+((i*13)%10),left=(i*37)%100;
+  return `<span class="sf" style="left:${left}%;width:${s}px;height:${s}px;--sw:${(i%2?1:-1)*(10+(i%4)*6)}px;animation-duration:${dur}s;animation-delay:-${((T()+i*2.3)%dur).toFixed(2)}s;opacity:${(.6+(i%4)*.1).toFixed(2)}"></span>`}).join("")}</div>`;
+
+// The mystery gift: a wrapped box whose lid rattles now and then. Nothing shows what's inside.
+const MYSTERY_BOX=`<svg class="box" viewBox="0 0 150 140" fill="none">
+  <ellipse cx="75" cy="132" rx="62" ry="7" fill="#b8e6fe"/>
+  <rect x="14" y="58" width="122" height="76" rx="10" fill="#155dfc"/>
+  <rect x="14" y="58" width="122" height="14" fill="#1447e6"/>
+  <rect x="64" y="58" width="22" height="76" fill="#fff"/>
+  <g class="lid">
+    <rect x="6" y="38" width="138" height="26" rx="8" fill="#2b7fff"/>
+    <rect x="62" y="38" width="26" height="26" fill="#fff"/>
+    <path d="M75 38C62 20 40 14 38 26C36 37 58 40 75 38Z" fill="#fff" stroke="#b8e6fe" stroke-width="3" stroke-linejoin="round"/>
+    <path d="M75 38C88 20 110 14 112 26C114 37 92 40 75 38Z" fill="#fff" stroke="#b8e6fe" stroke-width="3" stroke-linejoin="round"/>
+    <circle cx="75" cy="37" r="7" fill="#dff2fe" stroke="#b8e6fe" stroke-width="3"/>
+  </g>
+  <text x="40" y="112" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="34" fill="#fff">?</text>
+  <text x="110" y="112" text-anchor="middle" font-family="Manrope,sans-serif" font-weight="800" font-size="34" fill="#fff">?</text>
+  <path d="M136 16l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff" stroke="#74d4ff" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M12 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#fff" stroke="#74d4ff" stroke-width="2" stroke-linejoin="round"/>
+</svg>`;
+
+/* ---------- Snow-globe scenes: the kit of parts from the Dojo Advent Calendar prototype ---------- */
+const PAL={
+  night:{sky:['#0B1A3A','#2C4B80'],m1:'#3D5E93',m2:'#5C7DB0',h:'#C9DDF2',t1:'#14304F',t2:'#2A4E78'},
+  dusk:{sky:['#34356E','#E9A7B5'],m1:'#6E6FA8',m2:'#9C92C4',h:'#EADFF2',t1:'#2B2D5C',t2:'#53578F'},
+  day:{sky:['#8EC0EA','#E8F3FC'],m1:'#9DB9DA',m2:'#C3D7EC',h:'#EAF3FB',t1:'#1F4D4A',t2:'#3E7A73'},
+  aurora:{sky:['#06142B','#163A5C'],m1:'#24456E',m2:'#36608C',h:'#BFD6EC',t1:'#0F2A3D',t2:'#1F4A5E'},
+  teal:{sky:['#2F6E73','#BFE3DC'],m1:'#5E9C99',m2:'#8DC1BB',h:'#E6F4F1',t1:'#163F3E',t2:'#2F6663'}
+};
+// What each door's world holds, by date.
+const SCENES={
+ 1:{p:'day',mtn:1,trees:'few',snowman:1},
+ 2:{p:'dusk',stars:1,village:1,trees:'row'},
+ 3:{p:'night',stars:1,moon:1,lone:1},
+ 4:{p:'aurora',stars:1,aurora:1,mtn:1,trees:'forest'},
+ 5:{p:'teal',lake:1,trees:'row'},
+ 6:{p:'night',stars:1,moon:1,trees:'forest',cabin:.5},
+ 7:{p:'dusk',igloo:1,trees:'few'},
+ 8:{p:'night',stars:1,fire:1,trees:'row'},
+ 9:{p:'aurora',stars:1,aurora:1,mtn:1,lake:1},
+ 10:{p:'day',cable:1,trees:'row',mtn:1},
+ 11:{p:'night',stars:1,cabin:.5,trees:'few',heavy:1},
+ 12:{p:'dusk',mtn:2,trees:'row'},
+ 13:{p:'night',stars:1,moon:1,village:1},
+ 14:{p:'day',mtn:1,trees:'forest'},
+ 15:{p:'teal',river:1,trees:'few'},
+ 16:{p:'night',stars:1,moon:1,snowman:1},
+ 17:{p:'aurora',stars:1,aurora:1,trees:'row',shoot:1},
+ 18:{p:'dusk',cabin:.5,lights:1,trees:'few'},
+ 19:{p:'day',trees:'close',heavy:1},
+ 20:{p:'night',stars:1,igloo:1,moon:1},
+ 21:{p:'dusk',stars:1,bigtree:1},
+ 22:{p:'teal',moon:1,lake:1,trees:'row'},
+ 23:{p:'day',train:1,mtn:1,trees:'row'},
+ 24:{p:'night',stars:1,cabin:.5,smoke:1},
+ 25:{p:'aurora',stars:1,aurora:1,bigtree:1,village:1,finale:1}
+};
+// Where Jojo is in each world: waddling on the spot at x%, wandering about, or skating on the ice.
+
+const rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const f=v=>Math.round(v*10)/10;
+const pine=(x,y,h,fill)=>{
+  let s=`<rect x="${f(x-h*.04)}" y="${f(y-h*.14)}" width="${f(h*.08)}" height="${f(h*.14)}" fill="#4B3426"/>`;
+  for(let k=0;k<3;k++){
+    const b=y-h*.12-k*h*.26,th=h*.42,hw=h*.32*(1-k*.25);
+    s+=`<polygon points="${f(x-hw)},${f(b)} ${f(x+hw)},${f(b)} ${f(x)},${f(b-th)}" fill="${fill}"/>`
+      +`<polygon points="${f(x-hw)},${f(b)} ${f(x-hw*.45)},${f(b)} ${f(x)},${f(b-th)}" fill="#fff" opacity=".18"/>`
+      +`<polygon points="${f(x-hw*.42)},${f(b-th*.58)} ${f(x+hw*.42)},${f(b-th*.58)} ${f(x)},${f(b-th)}" fill="#F5F9FD"/>`
+      +`<path d="M${f(x-hw)} ${f(b)} q${f(hw*.5)} ${f(-h*.05)} ${f(hw)} 0 q${f(hw*.5)} ${f(-h*.05)} ${f(hw)} 0" fill="#F5F9FD"/>`;
+  }
+  return s;
+};
+const mountains=(W,H,pal,r,layers)=>{
+  let s='';
+  for(let L=0;L<layers+1;L++){
+    const base=H*(.62+L*.06),peaks=Math.max(2,Math.round(W/70))+L,fill=L?pal.m2:pal.m1;
+    let pts=`0,${f(H)} 0,${f(base)}`;const caps=[];
+    for(let i=0;i<=peaks;i++){
+      const x=W*i/peaks,px=x+W/peaks/2,py=base-H*(.16+r()*.16)+L*H*.04;
+      pts+=` ${f(x)},${f(base)} ${f(px)},${f(py)}`;
+      caps.push(`<polygon points="${f(px-W/peaks*.16)},${f(py+H*.06)} ${f(px)},${f(py)} ${f(px+W/peaks*.16)},${f(py+H*.06)} ${f(px+W/peaks*.06)},${f(py+H*.045)} ${f(px)},${f(py+H*.07)} ${f(px-W/peaks*.05)},${f(py+H*.05)}" fill="#F5F9FD" opacity="${L?1:.9}"/>`);
+    }
+    s+=`<polygon points="${pts} ${f(W)},${f(base)} ${f(W)},${f(H)}" fill="${fill}"/>`+caps.join('');
+  }
+  return s;
+};
+const hills=(W,H,pal)=>
+  `<path d="M0 ${f(H*.76)} Q${f(W*.3)} ${f(H*.66)} ${f(W*.6)} ${f(H*.74)} T${f(W)} ${f(H*.7)} V${H} H0Z" fill="${pal.h}"/>`
+ +`<path d="M0 ${f(H*.86)} Q${f(W*.4)} ${f(H*.78)} ${f(W)} ${f(H*.84)} V${H} H0Z" fill="#F5F9FD"/>`
+ +`<path d="M0 ${f(H*.9)} Q${f(W*.5)} ${f(H*.86)} ${f(W)} ${f(H*.92)} V${H} H0Z" fill="#DCE8F4" opacity=".6"/>`;
+const cabin=(x,y,s)=>
+  `<rect x="${f(x+s*.6)}" y="${f(y-s*1.05)}" width="${f(s*.12)}" height="${f(s*.3)}" fill="#5A3A2E"/>`
+ +`<rect x="${f(x)}" y="${f(y-s*.62)}" width="${f(s)}" height="${f(s*.62)}" fill="#8A5440"/>`
+ +`<polygon points="${f(x-s*.14)},${f(y-s*.58)} ${f(x+s*.5)},${f(y-s*1.02)} ${f(x+s*1.14)},${f(y-s*.58)}" fill="#F5F9FD"/>`
+ +`<polygon points="${f(x-s*.14)},${f(y-s*.58)} ${f(x+s*.5)},${f(y-s*1.02)} ${f(x+s*.5)},${f(y-s*.9)} ${f(x+s*.02)},${f(y-s*.56)}" fill="#DCE8F4"/>`
+ +`<circle cx="${f(x+s*.28)}" cy="${f(y-s*.32)}" r="${f(s*.2)}" fill="#FFD27A" opacity=".3"/>`
+ +`<rect x="${f(x+s*.16)}" y="${f(y-s*.44)}" width="${f(s*.24)}" height="${f(s*.2)}" rx="1.5" fill="#FFD27A"/>`
+ +`<rect x="${f(x+s*.6)}" y="${f(y-s*.4)}" width="${f(s*.2)}" height="${f(s*.4)}" fill="#5A3A2E"/>`;
+const smoke=(x,y,s)=>[0,1,2].map(i=>`<circle class="puff" style="animation-delay:-${i*.9}s" cx="${f(x+s*.66+i*s*.12)}" cy="${f(y-s*1.15-i*s*.2)}" r="${f(s*(.07+i*.03))}" fill="#fff" opacity="${.5-i*.12}"/>`).join('');
+const house=(x,y,s,wall)=>
+  `<rect x="${f(x)}" y="${f(y-s*.7)}" width="${f(s)}" height="${f(s*.7)}" fill="${wall}"/>`
+ +`<polygon points="${f(x-s*.1)},${f(y-s*.66)} ${f(x+s*.5)},${f(y-s*1.12)} ${f(x+s*1.1)},${f(y-s*.66)}" fill="#F5F9FD"/>`
+ +`<rect x="${f(x+s*.18)}" y="${f(y-s*.5)}" width="${f(s*.22)}" height="${f(s*.2)}" fill="#FFD27A"/><rect x="${f(x+s*.6)}" y="${f(y-s*.5)}" width="${f(s*.22)}" height="${f(s*.2)}" fill="#FFD27A"/>`;
+const snowman=(x,y,s)=>
+  `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(s*.7)}" ry="${f(s*.12)}" fill="#DCE8F4"/>`
+ +`<circle cx="${f(x)}" cy="${f(y-s*.42)}" r="${f(s*.45)}" fill="#fff"/><circle cx="${f(x)}" cy="${f(y-s*1.02)}" r="${f(s*.32)}" fill="#fff"/>`
+ +`<path d="M${f(x-s*.3)} ${f(y-s*.82)} h${f(s*.6)} v${f(s*.1)} h${f(-s*.6)}z M${f(x+s*.12)} ${f(y-s*.78)} v${f(s*.32)} h${f(s*.12)} v${f(-s*.32)}z" fill="#E5484D"/>`
+ +`<rect x="${f(x-s*.26)}" y="${f(y-s*1.42)}" width="${f(s*.52)}" height="${f(s*.08)}" fill="#1B2236"/><rect x="${f(x-s*.17)}" y="${f(y-s*1.7)}" width="${f(s*.34)}" height="${f(s*.3)}" fill="#1B2236"/>`
+ +`<circle cx="${f(x-s*.1)}" cy="${f(y-s*1.08)}" r="${f(s*.04)}" fill="#1B2236"/><circle cx="${f(x+s*.1)}" cy="${f(y-s*1.08)}" r="${f(s*.04)}" fill="#1B2236"/>`
+ +`<polygon points="${f(x)},${f(y-s*1)} ${f(x+s*.28)},${f(y-s*.96)} ${f(x)},${f(y-s*.93)}" fill="#F28C38"/>`;
+const igloo=(x,y,s)=>
+  `<path d="M${f(x-s)} ${f(y)} A${f(s)} ${f(s*.85)} 0 0 1 ${f(x+s)} ${f(y)}Z" fill="#F5F9FD"/>`
+ +`<path d="M${f(x-s*.86)} ${f(y-s*.4)} H${f(x+s*.86)} M${f(x-s*.55)} ${f(y-s*.7)} H${f(x+s*.55)} M${f(x-s*.3)} ${f(y-s*.4)} v${f(-s*.3)} M${f(x+s*.35)} ${f(y-s*.4)} v${f(-s*.3)} M${f(x)} ${f(y-s*.7)} v${f(-s*.15)}" stroke="#C9DDF2" stroke-width="1.5" fill="none"/>`
+ +`<path d="M${f(x+s*.3)} ${f(y)} A${f(s*.32)} ${f(s*.36)} 0 0 1 ${f(x+s*.94)} ${f(y)}Z" fill="#2A3F63"/><circle cx="${f(x+s*.62)}" cy="${f(y-s*.12)}" r="${f(s*.3)}" fill="#FFD27A" opacity=".25"/>`;
+const lake=(W,H)=>
+  `<ellipse cx="${f(W*.5)}" cy="${f(H*.86)}" rx="${f(W*.42)}" ry="${f(H*.07)}" fill="#BFE0F5"/>`
+ +`<path d="M${f(W*.25)} ${f(H*.85)} h${f(W*.16)} M${f(W*.52)} ${f(H*.88)} h${f(W*.2)} M${f(W*.38)} ${f(H*.9)} h${f(W*.1)}" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"/>`;
+const river=(W,H)=>
+  `<path d="M${f(W*.62)} ${f(H*.7)} C${f(W*.3)} ${f(H*.78)} ${f(W*.9)} ${f(H*.86)} ${f(W*.35)} ${H} L${f(W*.6)} ${H} C${f(W*1.05)} ${f(H*.86)} ${f(W*.5)} ${f(H*.78)} ${f(W*.7)} ${f(H*.7)}Z" fill="#7FC3C9"/>`
+ +`<path d="M${f(W*.58)} ${f(H*.8)} q${f(W*.06)} ${f(H*.02)} ${f(W*.12)} 0" stroke="#fff" stroke-width="2" stroke-linecap="round" fill="none"/>`;
+const fire=(x,y,s)=>
+  `<circle class="ember" cx="${f(x)}" cy="${f(y-s*.4)}" r="${f(s*1.1)}" fill="#FFB25B" opacity=".22"/>`
+ +`<rect x="${f(x-s*.7)}" y="${f(y-s*.16)}" width="${f(s*1.4)}" height="${f(s*.2)}" rx="${f(s*.1)}" fill="#7A4A2E" transform="rotate(12 ${f(x)} ${f(y)})"/><rect x="${f(x-s*.7)}" y="${f(y-s*.16)}" width="${f(s*1.4)}" height="${f(s*.2)}" rx="${f(s*.1)}" fill="#8F5A38" transform="rotate(-12 ${f(x)} ${f(y)})"/>`
+ +`<g class="flame" style="transform-origin:${f(x)}px ${f(y-s*.1)}px"><path d="M${f(x)} ${f(y-s*1.1)} C${f(x+s*.5)} ${f(y-s*.6)} ${f(x+s*.4)} ${f(y-s*.1)} ${f(x)} ${f(y-s*.1)} C${f(x-s*.4)} ${f(y-s*.1)} ${f(x-s*.5)} ${f(y-s*.5)} ${f(x-s*.15)} ${f(y-s*.75)} C${f(x-s*.1)} ${f(y-s*.5)} ${f(x+s*.05)} ${f(y-s*.6)} ${f(x)} ${f(y-s*1.1)}Z" fill="#FF7A1A"/>`
+ +`<path d="M${f(x)} ${f(y-s*.65)} C${f(x+s*.22)} ${f(y-s*.4)} ${f(x+s*.18)} ${f(y-s*.15)} ${f(x)} ${f(y-s*.15)} C${f(x-s*.18)} ${f(y-s*.15)} ${f(x-s*.2)} ${f(y-s*.4)} ${f(x)} ${f(y-s*.65)}Z" fill="#FFD27A"/></g>`;
+const aurora=(W,H,id)=>
+  `<g filter="url(#bl${id})" opacity=".7"><path d="M0 ${f(H*.3)} C${f(W*.3)} ${f(H*.1)} ${f(W*.6)} ${f(H*.45)} ${f(W)} ${f(H*.2)} L${f(W)} ${f(H*.34)} C${f(W*.6)} ${f(H*.55)} ${f(W*.3)} ${f(H*.22)} 0 ${f(H*.42)}Z" fill="#6EE7B7"/>`
+ +`<path d="M0 ${f(H*.18)} C${f(W*.35)} ${f(H*.02)} ${f(W*.7)} ${f(H*.3)} ${f(W)} ${f(H*.08)} L${f(W)} ${f(H*.16)} C${f(W*.7)} ${f(H*.38)} ${f(W*.35)} ${f(H*.1)} 0 ${f(H*.26)}Z" fill="#7DD3FC" opacity=".7"/></g>`;
+const cable=(W,H)=>
+  `<path d="M0 ${f(H*.22)} L${W} ${f(H*.5)}" stroke="#2B3A55" stroke-width="1.5"/>`
+ +`<g class="gondola" style="--gx:${f(W*.3)}px;--gy:${f(H*.084)}px"><line x1="${f(W*.45)}" y1="${f(H*.345)}" x2="${f(W*.45)}" y2="${f(H*.42)}" stroke="#2B3A55" stroke-width="1.5"/>`
+ +`<rect x="${f(W*.45-11)}" y="${f(H*.42)}" width="22" height="16" rx="4" fill="#E5484D"/><rect x="${f(W*.45-7)}" y="${f(H*.42+3)}" width="14" height="6" rx="1.5" fill="#CFE6FA"/></g>`;
+const train=(W,H)=>{
+  const y=H*.66;let s=`<rect x="0" y="${f(y)}" width="${W}" height="4" fill="#5A6B86"/>`;
+  for(let i=0;i<5;i++)s+=`<path d="M${f(W*i/5+6)} ${f(H)} V${f(y+18)} A${f(W/10-6)} 14 0 0 1 ${f(W*(i+1)/5-6)} ${f(y+18)} V${f(H)}" fill="none" stroke="#5A6B86" stroke-width="3"/>`;
+  s+=`<g class="choo" style="--tw:${f(W+120)}px">`;
+  [0,1,2].forEach(i=>{const x=i*34;s+=`<rect x="${f(x)}" y="${f(y-16)}" width="30" height="16" rx="3" fill="${i?'#3F7F78':'#E5484D'}"/><rect x="${f(x+4)}" y="${f(y-12)}" width="8" height="5" fill="#FFD27A"/><rect x="${f(x+16)}" y="${f(y-12)}" width="8" height="5" fill="#FFD27A"/>`;});
+  return s+'</g>';
+};
+const bigtree=(x,y,h,r)=>{
+  let s=pine(x,y,h,'#1F4D4A');
+  const cols=['#FFD27A','#F472B6','#7DD3FC','#E5484D','#A78BFA'];
+  for(let i=0;i<14;i++){const t=r(),yy=y-h*.15-t*h*.7,hw=h*.3*(1-t*.8);s+=`<circle class="twinkle" style="animation-delay:-${f(r()*2)}s" cx="${f(x+(r()*2-1)*hw*.8)}" cy="${f(yy)}" r="${f(h*.018+1)}" fill="${cols[i%5]}"/>`;}
+  const sy=y-h*.95;
+  return s+`<circle cx="${f(x)}" cy="${f(sy)}" r="${f(h*.09)}" fill="#FFD27A" opacity=".3"/><polygon points="${[0,1,2,3,4,5,6,7,8,9].map(i=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?h*.025:h*.06;return f(x+Math.cos(a)*rr)+','+f(sy+Math.sin(a)*rr)}).join(' ')}" fill="#FFD27A"/>`;
+};
+const lights=(W,H)=>{
+  let s=`<path d="M${f(W*.08)} ${f(H*.42)} Q${f(W*.5)} ${f(H*.58)} ${f(W*.92)} ${f(H*.42)}" stroke="#2B2D5C" stroke-width="1.2" fill="none"/>`;
+  const cols=['#FFD27A','#F472B6','#7DD3FC','#6EE7B7'];
+  for(let i=1;i<9;i++){const t=i/9,x=W*(.08+.84*t),y=H*(.42+.16*4*t*(1-t)*.5);s+=`<circle class="twinkle" style="animation-delay:-${(i*.3).toFixed(1)}s" cx="${f(x)}" cy="${f(y+3)}" r="2.6" fill="${cols[i%4]}"/>`;}
+  return s;
+};
+const globeSnow=(W,H,r,n)=>{
+  let s='';
+  for(let i=0;i<n;i++)s+=`<circle class="gf" cx="${f(r()*W)}" cy="${f(-r()*40)}" r="${f(.8+r()*1.8)}" fill="#fff" opacity="${f(.55+r()*.4)}" style="animation-duration:${f(5+r()*6)}s;animation-delay:-${f(r()*10)}s"/>`;
+  return s;
+};
+function sceneSVG(day,W,H){
+  const d=SCENES[day],pal=PAL[d.p],r=rng(day*977+W),id=day+'_'+W+'_'+H;
+  let s=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" class="globe-svg" aria-hidden="true">
+  <defs><linearGradient id="sk${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${pal.sky[0]}"/><stop offset="1" stop-color="${pal.sky[1]}"/></linearGradient>
+  <filter id="bl${id}"><feGaussianBlur stdDeviation="6"/></filter></defs>
+  <rect width="${W}" height="${H}" fill="url(#sk${id})"/>`;
+  if(d.stars)for(let i=0;i<W*H/700;i++)s+=`<circle cx="${f(r()*W)}" cy="${f(r()*H*.55)}" r="${f(.4+r()*1.1)}" fill="#fff" opacity="${f(.3+r()*.6)}"/>`;
+  if(d.aurora)s+=aurora(W,H,id);
+  if(d.shoot)s+=`<g class="shoot"><path d="M${f(W*.2)} ${f(H*.18)} l${f(W*.16)} ${f(H*.08)}" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"/><circle cx="${f(W*.36)}" cy="${f(H*.26)}" r="2" fill="#fff"/></g>`;
+  if(d.mtn)s+=mountains(W,H,pal,r,d.mtn);
+  s+=hills(W,H,pal);
+  if(d.cable)s+=cable(W,H);
+  if(d.river)s+=river(W,H);
+  if(d.lake)s+=lake(W,H);
+  const row=(y,sz,fill,step)=>{let t='';for(let x=-sz*.2+r()*step;x<W+sz*.3;x+=step*(.7+r()*.6))t+=pine(x,y+r()*H*.03,sz*(.8+r()*.4),fill);return t};
+  if(d.trees==='row')s+=row(H*.76,Math.min(H*.32,46),pal.t2,22);
+  if(d.trees==='forest'){s+=row(H*.72,Math.min(H*.3,60),pal.t2,18);s+=row(H*.86,Math.min(H*.4,86),pal.t1,30);}
+  if(d.trees==='few')s+=pine(W*.12,H*.8,H*.42,pal.t1)+pine(W*.88,H*.82,H*.5,pal.t1)+pine(W*.78,H*.76,H*.3,pal.t2);
+  if(d.trees==='close')s+=pine(W*.2,H*1.02,H*.95,pal.t1)+pine(W*.75,H*1.04,H*1.05,pal.t2)+pine(W*.5,H*.9,H*.5,pal.t1);
+  if(d.train)s+=train(W,H);
+  if(d.lone)s+=pine(W*.5,H*.8,H*.58,pal.t1);
+  if(d.village){const y=d.finale?H*.88:H*.84,sz=d.finale?34:Math.min(26,H*.24);const walls=['#C96A5A','#6F8FB9','#D9A35B','#8A6FB8','#5E9C99'];for(let i=0,x=W*.04;x<W-sz;i++,x+=sz*1.35){if(d.finale&&x>W*.32&&x<W*.62)continue;s+=house(x,y+(i%2)*3,sz*(.85+(i%3)*.12),walls[i%5]);}}
+  if(d.cabin)s+=cabin(W*.5-Math.min(W,H)*.22,H*.84,Math.min(W,H)*.44);
+  if(d.smoke)s+=smoke(W*.5-Math.min(W,H)*.22,H*.84,Math.min(W,H)*.44);
+  if(d.lights)s+=lights(W,H);
+  if(d.igloo)s+=igloo(W*.45,H*.86,Math.min(W,H)*.3);
+  if(d.snowman)s+=snowman(d.p==='night'?W*.4:W*.62,H*.9,Math.min(W,H)*.36);
+  if(d.fire)s+=fire(W*.5,H*.86,Math.min(W,H)*.22);
+  if(d.bigtree)s+=bigtree(W*.5,H*.92,d.finale?H*.78:H*.74,r);
+  if(!reduce)s+=globeSnow(W,H,r,d.heavy?34:Math.round(W*H/1600)+6);
+  return s+'</svg>';
+}
+const SPAN_WH={small:[100,100],pair:[100,100],wide:[200,100],tall:[100,200],tallSingle:[100,200],last:[200,200]};
+// A door's snow globe: its world, Jojo somewhere in it, and the glass in front.
+// A missed door is frozen: Jojo stands still inside the ice.
+// Each door is its own little world. No Jojo inside: the one big Jojo waits on today's door.
+function globe(day,span){
+  const [W,H]=SPAN_WH[span];
+  return `<span class="globe">${sceneSVG(day,W,H)}</span><span class="glass"></span>`;
+}
+
+// Cracks and a shine across a frozen (missed) door.
+const ICE=`<span class="ice"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M12 0L30 34L22 58L40 100M30 34L58 44L74 30M58 44L66 72L90 100M66 72L100 64" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" opacity=".85" vector-effect="non-scaling-stroke"/><path d="M8 18L34 4M6 30L52 8" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55" vector-effect="non-scaling-stroke"/><path class="more" d="M50 52L28 40L8 46M50 52L70 50L84 38M50 52L54 76L44 100M50 52L36 66L6 72" fill="none" stroke="#fff" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/><path class="more" d="M28 40L24 22L36 10M70 50L80 70L100 78M54 76L68 88" fill="none" stroke="#fff" stroke-width="1.2" stroke-linejoin="round" vector-effect="non-scaling-stroke"/></svg></span>`;
+
+function doorHTML(d){
+  // Behind door 25 is the reveal itself, unseen until the door opens.
+  // A door from an earlier day that hasn't been opened waits, closed, until it's tapped.
+  const door=DOORS[d-1],st=status(d),g=d===LAST?REVEAL:giftFor(d),open=st==="claimed",waiting=st==="missed";
+  const span=door.span||"small";
+  // The date sits on a frosted tag, the way the platform labels its subject covers.
+  const num=`<span class="n" aria-hidden="true">${d}</span>`;
+  const pane=open?"":`<span class="pane">${num}</span>`;
+  const leafInner=`${globe(d,span)}<span class="jojo-clip" aria-hidden="true" data-slot="${d}"></span>${pane}<span class="glow"></span>`;
+  const host="";
+  const leaf=st==="today"||waiting
+    ?`<button class="leaf" type="button" data-open="${d}" aria-label="Open the December ${d} door">${leafInner}</button>`
+    :`<div class="leaf go">${leafInner}</div>`;
+  const label=open?`December ${d}, opened: ${g.g}`:waiting?`December ${d}, not opened yet`:st==="locked"?`December ${d}, locked`:"";
+  return `<li class="door ${span}${open?" open":""}${waiting?" waiting":""}${st==="today"?" today":""}" data-tone="${door.tone}" data-day="${d}" ${d===S.day?'aria-current="date"':""}>
+    ${label?`<span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">${label}</span>`:""}
+    ${leaf}
+    ${door.cap?`<img class="deco cap" src="art/snow-cap-${door.cap}.svg" alt="">`:""}
+    ${door.icicle?`<img class="deco icicle" src="art/icicles.svg" alt="">`:""}
+    ${host}
+  </li>`;
+}
+
+function calendarCard(){
+  const g=giftFor(S.day),st=status(S.day);
+  const left=missedDays().length;
+  let text,icon="IconGift1";
+  if(st==="claimed"&&S.day===LAST)text="You opened the last door. Merry Christmas!";
+  else if(st==="claimed")text=left?`You opened today's door. ${left} earlier ${left===1?"door is":"doors are"} still closed.`:"You opened today's door. The next one opens at midnight UTC.";
+  else text=left?`Door ${S.day} is ready, and ${left} earlier ${left===1?"door is":"doors are"} still closed.`:`Door ${S.day} is ready.`;
+  if(st==="claimed")icon="IconCircleCheck";
+  const doors=Array.from({length:LAST},(_,i)=>doorHTML(i+1)).join("");
+  return `<section class="card cal" aria-labelledby="cal-h" style="position:relative">${snowfall()}
+    <div class="between">
+      <h2 class="row" id="cal-h">${ic("IconCalendarDays","i muted")}December 1–25</h2>
+      ${headTimer()?`<p class="row muted timerline" role="timer">${ic("IconClock","i")}<span data-head>${headTimer()}</span></p>`:""}
+    </div>
+    <div class="banner">${ic(icon)}<p>${text}</p>${st==="today"?`<button class="btn primary" type="button" data-open="${S.day}">Open door ${S.day}</button>`:""}</div>
+    <div class="gridwrap">
+      <ol class="doors" role="list">${doors}</ol>
+    </div>
+    <p class="muted small" style="margin:0">Each door opens at midnight UTC on its date and stays open until December 25 ends.</p>
+  </section>`;
+}
+
+function nextMidnight(){const n=new Date();return Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1)}
+// The next door opens at midnight UTC.
+function span(){const s=Math.max(0,Math.floor((nextMidnight()-Date.now())/1000)),h=Math.floor(s/3600),m=Math.floor(s/60)%60;return h?`${h}h ${m}m`:`${m}m ${s%60}s`}
+// The calendar's own clock: doors never close, so it only says when the next one opens.
+function headTimer(){
+  if(S.day<LAST)return `Door ${S.day+1} opens in ${span()}`;
+  return "";
+}
+function fmt(ms){const s=Math.max(0,Math.floor(ms/1000));return[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(v=>String(v).padStart(2,"0")).join(":")}
+
+// Doors 1 to 25 and where each one stands. What's behind a door stays a surprise until it opens.
+// Copies the Study planner's list view: calendar-list-view.tsx (day section + sticky header) and
+// calendar-day-list.tsx (the showTimes event row: colour bar, title, action on the right).
+function doorsPanel(){
+  const days=Array.from({length:LAST},(_,i)=>i+1).map(d=>{
+    const st=status(d),g=shown(d);
+    const head=st==="today"?`<span class="t">Today</span>`:`<span>${d}</span>`;
+    const meta=d===S.day+1?`<span class="dm">Opens in <span data-opens>${span()}</span></span>`:"";
+    let body;
+    if(st==="claimed")body=`<div class="ev"><span class="cbar" style="background:var(--c-${g.t})"></span><span class="et">${ic(iconOf(g),"i ic-"+g.t)}<span class="tx">${g.g}</span></span><span></span></div>`;
+    else if(st==="today"||st==="missed")body=`<div class="ev"><span class="cbar" style="background:var(--line)"></span><span class="et muted">${ic("IconGift1","i")}<span class="tx">Not opened yet</span></span><button class="btn ${st==="today"?"primary":"secondary"} pill" type="button" data-open="${d}">Open</button></div>`;
+    else body=`<p class="empty">Locked</p>`;
+    return `<section class="day" data-row="${d}" aria-label="December ${d}"><header class="dh">${head}${meta}</header>${body}</section>`;
+  }).join("");
+  return `<div class="cal">${days}</div>`;
+}
+
+function prizePanel(){
+  const c=claimed().length;
+  // components/ui/ProgressCircle.tsx: r 8.25 in a 24 viewBox, stroke 3.5, track "text-foreground/10",
+  // round cap, starting at the top.
+  const r=8.25,len=2*Math.PI*r,off=len-(c/LAST)*len;
+  return `<div class="track"><p class="terms">Open all 25 doors to win the mystery prize. <b class="tally">${c}/${LAST}</b></p>
+    <svg class="ring" viewBox="0 0 24 24" role="progressbar" aria-label="Doors opened" aria-valuemin="0" aria-valuemax="${LAST}" aria-valuenow="${c}" aria-valuetext="${c} of ${LAST} doors">
+      <circle class="rt" cx="12" cy="12" r="${r}" fill="none" stroke="currentColor" stroke-width="3.5"/>
+      ${c>0?`<circle cx="12" cy="12" r="${r}" fill="none" stroke="var(--run)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="${len.toFixed(2)}" stroke-dashoffset="${off.toFixed(2)}" transform="rotate(-90 12 12)" style="transition:stroke-dashoffset .3s"/>`:""}
+    </svg></div>`;
+}
+
+function monthPanel(){
+  const on=new Set(claimed());
+  const offset=1; // December 1 2026 is a Tuesday; weeks start on Monday.
+  let run=0;for(let d=on.has(S.day)?S.day:S.day-1;d>=1&&on.has(d);d--)run++;
+  const cells=[];
+  ["M","T","W","T","F","S","S"].forEach(w=>cells.push(`<span class="wd" aria-hidden="true">${w}</span>`));
+  for(let i=0;i<offset;i++)cells.push("<span></span>");
+  for(let d=1;d<=31;d++){
+    const col=(offset+d-1)%7,st=d<=LAST?status(d):"off";
+    let cls="c";
+    if(st==="claimed"){cls+=" on";if(col>0&&on.has(d-1))cls+=" jl";if(col<6&&on.has(d+1))cls+=" jr";if(d===S.day&&S.fresh===d)cls+=" fresh"}
+    else if(st==="missed")cls+=" miss";
+    else if(st==="off")cls+=" off";
+    if(d===S.day)cls+=" today";
+    const lab=st==="claimed"?"opened":st==="missed"?"not opened yet":st==="today"?"today, not opened yet":st==="off"?"no door":"coming up";
+    cells.push(`<span class="${cls}" aria-label="December ${d}, ${lab}"><b>${d}</b>${d===LAST?ic("IconStar","star"):""}</span>`);
+  }
+  return `<p class="row" style="margin:0 0 12px;font-weight:600">${ic("IconSnowFlakes","i ic-freeze")}${run?`${run} ${run===1?"day":"days"} in a row`:"Open today's door to start a run"}</p>
+    <div class="mc">${cells.join("")}</div>`;
+}
+
+function giftsPanel(list){
+  const rows=list.map(d=>{
+    const g=shown(d),done=S.acted[d];
+    let right;
+    const act=(a,b)=>done?`<span class="gs">${b}</span>`:`<button class="btn secondary pill" type="button" data-act="${d}">${a}</button>`;
+    if(g.t==="energy")right='<span class="gs">Added</span>';
+    else if(g.t==="freeze")right='<span class="gs">Protects your streak</span>';
+    else if(g.t==="xp")right=`<span class="gs">${d===S.day?"On":"Used"}</span>`;
+    else if(g.t==="look")right=act(g.i==="IconApps"?"Use":"Wear",g.i==="IconApps"?"In use":"Wearing");
+    else if(g.t==="key")right=act("Unlock","Used");
+    else if(g.t==="friend")right=act("Send","Sent");
+    else right=act("Wear","Wearing");
+    return `<li class="gr${S.fresh===d?" fresh":""}" data-row="${d}"><span class="gn">${d}</span><span class="et">${ic(iconOf(g),"i ic-"+g.t)}<span class="tx">${g.g}</span>${S.fresh===d?'<span class="new">New</span>':""}</span>${right}</li>`;
+  }).join("");
+  return list.length?`<ul class="gl">${rows}</ul>`:'<p class="empty">Open today\'s door to collect your first gift.</p>';
+}
+
+// The grand prize: the mystery box inside a snow globe, peeking over a snowy hill.
+const sparkle=(x,y,r,d)=>`<path class="spk" style="animation-delay:-${d}s" d="M${x} ${y-r}Q${x} ${y} ${x+r} ${y}Q${x} ${y} ${x} ${y+r}Q${x} ${y} ${x-r} ${y}Q${x} ${y} ${x} ${y-r}Z"/>`;
+const pzPine=(x,y,h)=>`<path d="M${x} ${y-h}L${x+h*.42} ${y}H${x-h*.42}Z" fill="#0f766e"/><path d="M${x} ${y-h}L${x+h*.17} ${y-h*.6}Q${x} ${y-h*.52} ${x-h*.17} ${y-h*.6}Z" fill="#fff"/><rect x="${x-2}" y="${y}" width="4" height="5" rx="1" fill="#7b3306"/>`;
+const GLOBE_SCENE=`<svg class="scene" viewBox="0 0 360 200" preserveAspectRatio="xMidYMax meet">
+  <defs>
+    <linearGradient id="pz-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+    <radialGradient id="pz-glass" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".6" stop-color="#e0f2fe" stop-opacity=".25"/><stop offset="1" stop-color="#b8e6fe" stop-opacity=".45"/></radialGradient>
+    <clipPath id="pz-in"><circle cx="180" cy="94" r="60"/></clipPath>
+  </defs>
+  <rect x="-300" width="960" height="200" fill="url(#pz-sky)"/>
+  <g class="spks">${sparkle(70,52,8,0)}${sparkle(292,40,10,1.2)}${sparkle(258,92,6,2.1)}${sparkle(104,104,5,.7)}${sparkle(42,128,4,1.6)}${sparkle(322,118,5,2.6)}</g>
+  <path class="far" d="M-300 140C-200 120 -100 150 -10 150C40 124 98 120 150 138S260 118 370 134S500 150 660 128V200H-300Z"/>
+  ${pzPine(318,148,26)}${pzPine(300,152,18)}
+  <path d="M136 150H224L238 184H122Z" fill="#1447e6"/>
+  <rect x="129" y="160" width="102" height="7" rx="3.5" fill="#8ec5ff"/>
+  <g clip-path="url(#pz-in)">
+    <rect x="110" y="24" width="140" height="140" fill="#dff2fe" opacity=".55"/>
+    <ellipse cx="180" cy="152" rx="70" ry="24" fill="#fff"/>
+    ${MYSTERY_BOX.replace('<svg class="box"','<svg x="141" y="80" width="78" height="73"')}
+    <g class="gsnow">${Array.from({length:12},(_,i)=>`<circle cx="${128+(i*37)%104}" cy="${40+(i*23)%100}" r="${1.6+(i%3)*.7}" fill="#fff" style="animation-duration:${4+(i%4)}s;animation-delay:-${(i*.83).toFixed(2)}s"/>`).join("")}</g>
+  </g>
+  <circle cx="180" cy="94" r="60" fill="url(#pz-glass)" stroke="#fff" stroke-width="3" stroke-opacity=".9"/>
+  <path d="M142 70A44 44 0 0 1 170 46" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>
+  <circle cx="148" cy="84" r="3" fill="#fff" opacity=".8"/>
+  <path class="near" d="M-300 200V160C-200 150 -80 176 -10 166C30 150 80 150 120 162S170 174 196 172S250 152 300 158S350 170 370 168S520 150 660 166V200Z"/>
+  ${pzPine(36,166,30)}${pzPine(58,170,20)}
+  <path class="near" d="M-300 200V184C-150 174 -60 186 -10 182C60 172 150 176 220 186S330 180 370 184S520 176 660 186V200Z" opacity=".9"/>
+</svg>`;
+
+// One card beside the doors: the mystery gift and how close you are, then Upcoming and Your gifts.
+function sideCard(theme){
+  const list=claimed();
+  const tabs=[["upcoming","Upcoming"],["gifts",`Your gifts <span class="count">${list.length}</span>`]];
+  const panel=S.tab==="gifts"?giftsPanel(list):doorsPanel();
+  const flakes=reduce?"":Array.from({length:14},(_,i)=>`<span class="flake" style="left:${(i*7.3+3)%100}%;animation-duration:${5+(i%5)}s;animation-delay:-${((T()+i*1.37)%(5+(i%5))).toFixed(2)}s;transform:scale(${.6+(i%3)*.25})"></span>`).join("");
+  return `<section class="card" aria-label="Your advent">
+    <div class="prize-art" aria-hidden="true">${GLOBE_SCENE}${flakes}</div>
+    <div class="pad">
+      <div class="prize">${prizePanel()}</div>
+      <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" id="tab-${theme}-${k}" aria-controls="panel-${theme}" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join("")}</div>
+      <div class="panel" data-tab="${S.tab}" tabindex="0" role="tabpanel" id="panel-${theme}" aria-labelledby="tab-${theme}-${S.tab}">${panel}</div>
+    </div>
+  </section>`;
+}
+
+function appHTML(theme){
+  return `<div class="app ${theme}"><h1>Advent calendar</h1><div class="layout"><div class="col">${calendarCard()}</div><div class="col">${sideCard(theme)}</div></div></div>`;
+}
+
+function render(){
+  const themes=S.theme==="both"?["light","dark"]:[S.theme];
+  const stage=document.getElementById("stage");
+  const kept={};stage.querySelectorAll(".frame").forEach(fr=>{const p=fr.querySelector(".panel");if(p)kept[fr.dataset.theme]=[p.dataset.tab,p.scrollTop]});
+  stage.innerHTML=themes.map(t=>`<div class="frame ${S.device}" data-theme="${t}">${appHTML(t)}</div>`).join("");
+  fit();
+  // Jojo's speech bubble points inward when today's door is near the right edge.
+  document.querySelectorAll(".door.today").forEach(li=>{
+    const g=li.closest(".gridwrap").getBoundingClientRect(),r=li.getBoundingClientRect();
+    li.classList.toggle("edge-right",r.left+r.width/2>g.left+g.width*.6);
+  });
+  stage.querySelectorAll(".frame").forEach(fr=>{const p=fr.querySelector(".panel"),k=kept[fr.dataset.theme];if(!p)return;
+    if(k&&k[0]===S.tab)p.scrollTop=k[1];
+    else if(S.tab==="gifts")p.scrollTop=p.scrollHeight;
+    else if(S.tab==="upcoming"){const row=p.querySelector(`[data-row="${S.day}"]`);if(row)p.scrollTop=row.offsetTop-p.offsetTop}});
+  document.querySelectorAll(".frame").forEach(f=>{
+    const el=jojoFor(f.dataset.theme),j=jojos[f.dataset.theme];
+    // A new day sends him home to today's box.
+    const key=`${S.day}|${S.opened}`;
+    if(j.key!==key){j.key=key;j.at=waitingDoor();j.trip=(j.trip||0)+1;j.moving=false;el.getAnimations().forEach(a=>a.cancel());el.style.opacity="";el.classList.remove("flip")}
+    f.querySelector(`[data-slot="${j.at}"]`)?.append(el);
+  });
+  document.querySelectorAll(".proto .seg").forEach(seg=>seg.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(S[seg.dataset.k]===b.dataset.v))));
+  document.getElementById("day").value=S.day;
+  document.getElementById("dayout").textContent=`December ${S.day}`;
+  document.getElementById("missed").value=S.missed;
+}
+// The master Jojo from jojo-master-dec-1.riv, dressed like the real calendar's WinterJojoRive:
+// he walks into the next door you can open and sits on the snow to wait. Tap another box and he walks
+// there. Open his door and he tumbles out and pops up in a random box.
+const JOJO_WORN={outfit:"outfit_christmas",outfitBack:"outfit_back_none",accessory:"accessory_christmas",eyewear:"eyewear_none"};
+const jojos={};
+function jojoFor(theme){
+  if(jojos[theme])return jojos[theme].el;
+  const el=document.createElement("span");el.className="hj";
+  const still=`<img src="art/jojo-xmas-walk-1.svg" alt="">`;
+  jojos[theme]={el};
+  if(reduce||!window.rive||!window.JOJO_RIV){el.innerHTML=still;return el}
+  const canvas=document.createElement("canvas");canvas.style.cssText="display:block;width:100%;height:100%";el.append(canvas);
+  rive.RuntimeLoader.setWasmUrl("rive/rive.wasm");
+  const bytes=Uint8Array.from(atob(window.JOJO_RIV||""),c=>c.charCodeAt(0));
+  const r=new rive.Rive({buffer:bytes.buffer,canvas,artboard:"walking",stateMachines:"Jojo",autoplay:true,autoBind:true,
+    layout:new rive.Layout({fit:rive.Fit.Contain,alignment:rive.Alignment.BottomCenter}),
+    onLoad:()=>{
+      r.resizeDrawingSurfaceToCanvas();
+      const vm=r.viewModelInstance;
+      const ok=vm&&Object.entries(JOJO_WORN).every(([k,v])=>{const p=vm.artboard(k),a=r.getBindableArtboard(v);if(!p||!a)return false;p.value=a;return true});
+      if(!ok){r.cleanup();el.innerHTML=still;return}
+      jojos[theme].vm=vm;setTimeout(()=>{if(!jojos[theme].moving)vm.trigger("sit")?.trigger()},1500);
+    },
+    onLoadError:()=>{el.innerHTML=still}});
+  jojos[theme].r=r;
+  return el;
+}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+// Today's door while it is closed, otherwise tomorrow's.
+const waitingDoor=()=>status(S.day)==="today"?S.day:Math.min(S.day+1,LAST);
+const slotOf=(theme,d)=>document.querySelector(`.frame[data-theme="${theme}"] [data-slot="${d}"]`);
+const go=(j,n)=>j.vm?.trigger(n)?.trigger();
+// He walks out through the edge of his box and in through the edge of the next one. The riv walks him
+// across his own square canvas, slowly on the way out and quickly on the way in, so the canvas slides
+// too: on the way out it reaches the box's edge before he reaches the canvas's edge, and on the way in
+// it starts flush with the box's edge and settles in the middle as he stops.
+async function walkTo(theme,d){
+  const j=jojos[theme];
+  if(!j||j.moving||d===j.at)return;
+  const from=slotOf(theme,j.at),to=slotOf(theme,d);
+  if(!to)return;
+  j.moving=true;const id=++j.trip,el=j.el;
+  const fr=from?.getBoundingClientRect(),tr=to.getBoundingClientRect();
+  const dx=fr?tr.left+tr.width/2-(fr.left+fr.width/2):1;
+  const dir=Math.abs(dx)>4?Math.sign(dx):d>j.at?1:-1;
+  if(from&&from.contains(el)){
+    go(j,"stand");await wait(450);if(id!==j.trip)return;
+    el.classList.toggle("flip",dir<0);
+    const W=el.offsetWidth,bw=from.clientWidth;
+    go(j,"walkOut");
+    await el.animate([{translate:"0px 0px"},{translate:"0px 0px",offset:.34},{translate:`${dir*(bw/2+.08*W)}px 0px`}],{duration:1600,fill:"forwards"}).finished;
+    if(id!==j.trip)return;
+  }
+  el.classList.toggle("flip",dir<0);
+  // He is out of sight while the riv snaps him to the start of his walk in.
+  el.style.opacity="0";go(j,"walkIn");await wait(80);if(id!==j.trip)return;
+  el.getAnimations().forEach(a=>a.cancel());
+  to.append(el);j.at=d;j.r?.resizeDrawingSurfaceToCanvas();
+  const W=el.offsetWidth,bw=to.clientWidth,start=-dir*Math.max(0,bw/2-W/2);
+  el.style.opacity="";
+  await el.animate([{translate:`${start}px 0px`},{translate:`${start}px 0px`,offset:.36,easing:"cubic-bezier(.25,.6,.35,1)"},{translate:"0px 0px"}],{duration:1250}).finished;
+  if(id!==j.trip)return;
+  go(j,"sit");j.moving=false;
+}
+// Opening the door he waits in: he hops, falls out through the bottom and pops up in a random box.
+async function tumble(theme,d){
+  const j=jojos[theme];
+  if(!j||j.at!==d)return;
+  j.moving=true;const id=++j.trip,el=j.el,bh=slotOf(theme,d)?.clientHeight||100;
+  el.getAnimations().forEach(a=>a.cancel());
+  await el.animate([
+    {translate:"0px 0px",rotate:"0deg",easing:"cubic-bezier(.2,.7,.4,1)"},
+    {translate:"0px -16px",rotate:"-8deg",offset:.3,easing:"cubic-bezier(.55,0,.9,.45)"},
+    {translate:`0px ${bh}px`,rotate:"14deg"}
+  ],{duration:640,fill:"forwards"}).finished;
+  if(id!==j.trip)return;
+  el.style.opacity="0";
+  const others=Array.from({length:LAST},(_,i)=>i+1).filter(x=>x!==d);
+  const nd=others[Math.floor(Math.random()*others.length)];
+  await wait(260);if(id!==j.trip)return;
+  el.getAnimations().forEach(a=>a.cancel());
+  slotOf(theme,nd)?.append(el);j.at=nd;j.r?.resizeDrawingSurfaceToCanvas();
+  el.classList.toggle("flip",Math.random()<.5);
+  el.style.opacity="";
+  go(j,"stand");
+  await el.animate([
+    {translate:"0px 45%",scale:"0.55",opacity:0,easing:"cubic-bezier(.2,.9,.3,1.25)"},
+    {translate:"0px -6px",scale:"1.06",opacity:1,offset:.6,easing:"ease-in-out"},
+    {translate:"0px 0px",scale:"1",opacity:1}
+  ],{duration:620}).finished;
+  if(id!==j.trip)return;
+  await wait(500);if(id!==j.trip)return;
+  go(j,"sit");j.moving=false;
+}
+addEventListener("resize",()=>Object.values(jojos).forEach(j=>j.r?.resizeDrawingSurfaceToCanvas()));
+
+function fit(){
+  const frames=[...document.querySelectorAll(".frame.laptop")];
+  frames.forEach(f=>{f.style.zoom="";f.style.width=""});
+  if(S.theme==="both"&&S.device==="laptop"){
+    const w=Math.min(1180,(innerWidth-48-24)/2);
+    frames.forEach(f=>{f.style.width="1180px";f.style.zoom=String(w/1180)});
+  }
+}
+addEventListener("resize",fit);
+
+let toastTimer;
+// The gift on the first line, the riddle for the next door under it.
+function toast(msg,riddle=""){const t=document.getElementById("toast");t.querySelector("b").textContent=msg;t.querySelector("span").textContent=riddle;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),riddle?5200:2800)}
+// Only today's door gets a riddle: an earlier door's "tomorrow" has already been.
+const openedToast=(d)=>{const g=d===LAST?REVEAL:giftFor(d);toast(added(g),d===S.day?RIDDLES[d]:"")};
+
+function finishOpen(d){
+  if(d===S.day)S.opened=true;else S.rescued[d]=true;
+  S.fresh=d;S.busy=false;
+  render();
+}
+
+// The pane swings out on its left edge, past side-on, and is gone.
+function swingOpen(pane,delay){
+  pane.parentElement.querySelector(".globe")?.animate([{filter:"saturate(.3) brightness(1.12)"},{filter:"none"}],{duration:700,delay,fill:"forwards"});
+  pane.animate([{transform:"rotateY(0deg)",opacity:1},{transform:"rotateY(-75deg)",opacity:1,offset:.6},{transform:"rotateY(-110deg)",opacity:0}],{duration:900,delay,easing:"cubic-bezier(.33,0,.2,1)",fill:"forwards"});
+}
+
+// A missed door: the ice pick strikes three times, the cracks spread, then the pane swings open.
+function crackOpen(frame,d){
+  if(S.busy||status(d)!=="missed")return;
+  S.busy=true;
+  const li=frame.querySelector(`.door[data-day="${d}"]`);
+  const done=()=>{S.rescued[d]=true;S.fresh=d;S.busy=false;toast(`Door ${d} is open.`);render()};
+  if(reduce){done();return}
+  const r=li.getBoundingClientRect();
+  if(r.top<0||r.bottom>innerHeight){li.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>strike(frame,li,d,done),450)}
+  else strike(frame,li,d,done);
+}
+function strike(frame,li,d,done){
+  li.style.zIndex=20;
+  const pane=li.querySelector(".pane"),more=[...li.querySelectorAll(".ice .more")],label=li.querySelector(".mlabel");
+  const pick=document.createElement("img");pick.src="art/ice-pick.svg";pick.alt="";pick.className="pick";
+  // The pick's point lands near the middle of the pane.
+  pick.style.left=`calc(50% - 6px)`;pick.style.top=`calc(50% - 30px)`;
+  li.append(pick);
+  const hits=[260,600,940];
+  pick.animate(hits.flatMap((t,i)=>[
+    {offset:Math.max(0,(t-200)/1100),transform:"rotate(38deg)",opacity:1},
+    {offset:t/1100,transform:"rotate(-6deg)",opacity:1},
+  ]).concat([{offset:1,transform:"rotate(30deg) translateY(-10px)",opacity:0}]).map((k,i,a)=>i===0?{...k,opacity:0}:k),{duration:1100,easing:"ease-in",fill:"forwards"});
+  hits.forEach((t,i)=>setTimeout(()=>{
+    pane.animate([{transform:"translateX(0)"},{transform:"translateX(-3px)"},{transform:"translateX(2px)"},{transform:"translateX(0)"}],{duration:160});
+    if(more[i])more[i].style.opacity="1";
+    li.querySelector(".glow").animate([{opacity:0},{opacity:.5},{opacity:0}],{duration:220});
+  },t));
+  if(label)label.animate([{opacity:1},{opacity:0}],{duration:200,delay:900,fill:"forwards"});
+  setTimeout(()=>{swingOpen(pane,0);pick.remove();burst(frame,li).then(done)},1100);
+}
+
+function openDoor(frame,d){
+  const st=status(d);
+  if(S.busy||(st!=="today"&&st!=="missed"))return;
+  S.busy=true;
+  const li=frame.querySelector(`.door[data-day="${d}"]`);
+  if(reduce){openedToast(d);finishOpen(d,null);return}
+  li.style.zIndex=20;
+  const leaf=li.querySelector(".leaf");
+  if(d===S.day)Object.values(jojos).forEach(j=>j.key=`${S.day}|true`);
+  tumble(frame.dataset.theme,d);
+  // Jojo ducks down behind the door as the frost clears.
+  const host=li.querySelector(".host");
+  if(host){
+    host.querySelector(".bubble").animate([{opacity:1},{opacity:0}],{duration:120,fill:"forwards"});
+    host.querySelector(".hj").animate([{transform:"translateY(0)"},{transform:"translateY(-10px)",offset:.3},{transform:"translateY(60%)",opacity:1,offset:.85},{transform:"translateY(60%)",opacity:0}],{duration:420,easing:"ease-in-out",fill:"forwards"});
+  }
+  swingOpen(leaf.querySelector(".pane"),120);
+  leaf.querySelector(".globe").animate([{transform:"scale(1.08)"},{transform:"scale(1)"}],{duration:900,delay:160,easing:"cubic-bezier(.3,1.3,.5,1)"});
+  leaf.querySelector(".glow").animate([{opacity:0},{opacity:.9,offset:.3},{opacity:0}],{duration:900,delay:160});
+  setTimeout(()=>openedToast(d),650);
+  burst(frame,li).then(landed=>finishOpen(d,landed));
+}
+
+// Snow puffs out of the opened door, then drifts down out of the calendar and across the page.
+function burst(frame,li){
+  const layer=document.getElementById("snow");
+  const z=parseFloat(frame.style.zoom)||1;
+  const dr=li.getBoundingClientRect(),sx0=scrollX,sy0=scrollY;
+  for(let i=0;i<42;i++){
+    const flake=i%6===0,s=(flake?12+Math.random()*6:4+Math.random()*6)*z;
+    const el=document.createElement(flake?"img":"span");
+    if(flake){el.src="art/snowflake.svg";el.alt="";el.className="p f"}else el.className="p";
+    el.style.width=el.style.height=s+"px";
+    layer.append(el);
+    const x0=dr.left+dr.width*(.35+Math.random()*.4)+sx0,y0=dr.top+dr.height*(.3+Math.random()*.4)+sy0;
+    const dir=Math.random()*2-1,out=(40+Math.random()*150)*z;
+    // Out and up, then a slow swaying fall well below the door.
+    const xa=x0+dir*out,ya=y0-(30+Math.random()*90)*z;
+    const fall=(260+Math.random()*340)*z,sway=(14+Math.random()*22)*z*(Math.random()<.5?-1:1);
+    const x2=xa+dir*out*.5,y2=ya+fall;
+    const rot=flake?(Math.random()*2-1)*300:0;
+    el.animate([
+      {transform:`translate(${x0}px,${y0}px) scale(.2)`,opacity:0,easing:"cubic-bezier(.15,.7,.3,1)"},
+      {offset:.05,opacity:1},
+      {offset:.2,transform:`translate(${xa}px,${ya}px) scale(1) rotate(${rot*.2}deg)`,easing:"ease-in-out"},
+      {offset:.45,transform:`translate(${xa+(x2-xa)*.35+sway}px,${ya+fall*.3}px) scale(1) rotate(${rot*.5}deg)`,easing:"ease-in-out"},
+      {offset:.7,transform:`translate(${xa+(x2-xa)*.7-sway}px,${ya+fall*.62}px) scale(1) rotate(${rot*.8}deg)`,opacity:1,easing:"ease-in-out"},
+      {transform:`translate(${x2}px,${y2}px) scale(.9) rotate(${rot}deg)`,opacity:0}
+    ],{duration:2600+Math.random()*1400,delay:330+Math.random()*260,fill:"both"}).finished.then(()=>el.remove());
+  }
+  return new Promise(r=>setTimeout(r,1300));
+}
+
+document.addEventListener("click",e=>{
+  const seg=e.target.closest(".seg button");
+  if(seg){S[seg.parentElement.dataset.k]=seg.dataset.v;render();return}
+  const op=e.target.closest("[data-open]");
+  if(op){openDoor(op.closest(".frame"),Number(op.dataset.open));return}
+  const ch=e.target.closest("[data-crack]");
+  if(ch){const d=Number(ch.dataset.crack),fr=ch.closest(".frame");crackOpen(fr,d);return}
+  const box=e.target.closest(".leaf.go");
+  if(box){const li=box.closest(".door");walkTo(li.closest(".frame").dataset.theme,Number(li.dataset.day));return}
+  const act=e.target.closest("[data-act]");
+  if(act){S.acted[act.dataset.act]=true;render();return}
+  const tab=e.target.closest("[data-tab]");
+  if(tab){S.tab=tab.dataset.tab;render();return}
+  if(e.target.id==="replay"){S.opened=false;S.fresh=0;S.drifts=[];render()}
+});
+document.getElementById("day").addEventListener("input",e=>{S.day=Number(e.target.value);S.opened=false;S.fresh=0;S.drifts=[];S.acted={};S.rescued={};render()});
+document.getElementById("missed").addEventListener("change",e=>{S.missed=Number(e.target.value);render()});
+setInterval(()=>{
+  document.querySelectorAll("[data-opens]").forEach(t=>t.textContent=span());
+  document.querySelectorAll("[data-head]").forEach(t=>{t.textContent=headTimer();t.parentElement.classList.toggle("urgent",status(S.day)==="today"&&nextMidnight()-Date.now()<3600e3)});
+},1000);
+const q=new URLSearchParams(location.search);
+if(q.get("theme"))S.theme=q.get("theme");if(q.get("device"))S.device=q.get("device");if(q.get("plan"))S.plan=q.get("plan");if(q.get("day"))S.day=Number(q.get("day"));if(q.get("missed"))S.missed=Number(q.get("missed"));
+render();
+</script>
+</body>
+</html>
