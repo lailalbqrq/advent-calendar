@@ -30,7 +30,7 @@ svg.i{width:20px;height:20px;flex:none}
 .stat .lab svg{width:16px;height:16px}
 .stat .num{font-size:24px;font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums}
 .stat .num span{font:500 14px Inter,sans-serif;color:var(--mute);margin-left:4px}
-.strip{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:4px;margin-top:16px}
+.strip{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));gap:4px;margin-top:16px}
 .ds{aspect-ratio:1;border-radius:999px;display:grid;place-items:center;font:600 11px/1 Inter,sans-serif;color:var(--mute);border:2px solid var(--line);font-variant-numeric:tabular-nums;text-decoration:none}
 .ds svg{width:12px;height:12px}
 .ds.on{background:var(--run);border-color:var(--run);color:#fff}
@@ -77,7 +77,7 @@ svg.i{width:20px;height:20px;flex:none}
   .wrap{padding:24px 12px 64px}
   .pad{padding:16px}
   .stats{grid-template-columns:1fr}
-  .strip{grid-template-columns:repeat(13,minmax(0,1fr))}
+  .strip{grid-template-columns:repeat(9,minmax(0,1fr))}
   .row{grid-template-columns:44px minmax(0,1fr);grid-template-areas:"d g" "d m";gap:8px 12px;padding:12px 16px}
   .row .day{grid-area:d}.row .gifts{grid-area:g}
   .meta{grid-area:m;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -102,6 +102,12 @@ td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:
 .dec b{display:block;font-weight:600}
 .dec span{color:var(--mute);font-size:14px}
 .dec li.done b{color:var(--mute);text-decoration:line-through}
+.dev li>div{display:grid;gap:6px}
+.dev .when{font-size:13px;color:var(--mute)}
+.dev dl{margin:0;display:grid;grid-template-columns:104px minmax(0,1fr);gap:4px 12px;font-size:14px}
+.dev dt{color:var(--mute);font-weight:500}.dev dd{margin:0}
+.dev code{font:12.5px ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--soft);border-radius:6px;padding:1px 5px;overflow-wrap:anywhere}
+@media (max-width:720px){.dev dl{grid-template-columns:1fr;gap:2px}.dev dd{margin-bottom:6px}}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="IconLightning" viewBox="0 0 24 24" fill="none"><path d="M4.11593 12.2764L8.61593 3.27639C8.70063 3.107 8.87376 3 9.06315 3H17.121C17.5097 3 17.7497 3.42399 17.5498 3.75725L15.4585 7.24275C15.2585 7.57601 15.4986 8 15.8872 8H20.6909C21.1505 8 21.3666 8.56776 21.0235 8.87338L7.38117 21.0236C7.00034 21.3628 6.41568 20.981 6.57301 20.4959L8.79194 13.6543C8.8967 13.3312 8.6559 13 8.31633 13H4.56314C4.19145 13 3.94971 12.6088 4.11593 12.2764Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -128,15 +134,16 @@ td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:
 <section class="card pad" aria-label="Overview">
   <div class="stats" id="stats"></div>
   <div class="strip" id="strip" role="list"></div>
-  <p class="legend"><span><i class="ds on"><svg aria-hidden="true"><use href="#IconCheckmark1"/></svg></i>Went out as planned</span><span><i class="ds today">7</i>Today</span><span><i class="ds five"><svg aria-hidden="true"><use href="#IconPets"/></svg></i>Study pet outfit</span></p>
+  <p class="legend"><span><i class="ds today">8</i>Opens next</span><span><i class="ds five"><svg aria-hidden="true"><use href="#IconPets"/></svg></i>Study pet outfit</span></p>
 </section>
 
 <section class="card pad next" id="next" aria-live="polite"></section>
 
-<section class="sec" aria-labelledby="h-today"><h2 id="h-today">Today</h2><ul class="card rows" id="today"></ul></section>
-<section class="sec" aria-labelledby="h-up"><h2 id="h-up">Coming up <span class="cnt" id="c-up"></span></h2><ul class="card rows" id="up"></ul></section>
-<section class="sec" aria-labelledby="h-past"><h2 id="h-past">Already opened <span class="cnt" id="c-past"></span></h2><ul class="card rows" id="past"></ul></section>
+<section class="sec" aria-labelledby="h-up"><h2 id="h-up">Doors 8 to 25 <span class="cnt" id="c-up"></span></h2><ul class="card rows" id="up"></ul></section>
+<section class="sec" aria-labelledby="h-hat"><h2 id="h-hat">No door yet</h2><ul class="card rows" id="nodoor"></ul></section>
 
+<section class="sec" id="dev" aria-labelledby="h-dev"><h2 id="h-dev">For the dev to build <span class="cnt">in the order the doors open</span></h2><ol class="card dec dev" id="devlist"></ol></section>
+<section class="sec" aria-labelledby="h-quick"><h2 id="h-quick">Small changes</h2><ol class="card dec dev" id="quick"></ol></section>
 <section class="sec" aria-labelledby="h-dec"><h2 id="h-dec">Decisions for the team</h2><ol class="card dec" id="dec"></ol></section>
 
 <div class="two sec">
@@ -163,14 +170,11 @@ td:not(:first-child),th:not(:first-child){text-align:right;font-variant-numeric:
 </div>
 
 <script>
-// The day these statuses were checked against main (apps/revisiondojo/lib/advent-calendar.ts).
-// Doors after it show what main gave out that day, so the page doesn't guess what shipped since.
+// The last door that has opened. The list shows the doors after it.
 const CHECKED=7;
-// What main gives behind each door on December 7: Energy amounts, streak freezes on 3 and 5,
-// and the Winter Jojo costume on 25.
-const MAIN=["2 Energy","1 Energy","Streak freeze","2 Energy","Streak freeze","3 Energy","1 Energy","2 Energy","1 Energy","1 Energy","2 Energy","3 Energy","1 Energy","1 Energy","2 Energy","1 Energy","1 Energy","2 Energy","3 Energy","1 Energy","1 Energy","2 Energy","2 Energy","3 Energy","Winter Jojo costume"];
 // The plan. tag: aes, use or gam. A door with "paid" gives Lite, Pro and Plus something else.
 const E="IconLightning",F="IconSnowFlakes",X="IconStar",K="IconKey1",G="IconGift1",P="IconPets";
+const HAT={tag:"aes",g:["IconHatSparkle","Christmas hat for your avatar","was planned for door 7, not built yet"],art:1};
 const DOORS=[
 {tag:"use",g:[E,"2 Energy"]},
 {tag:"use",g:[E,"1 Energy"]},
@@ -178,7 +182,7 @@ const DOORS=[
 {tag:"use",g:[E,"2 Energy"]},
 {tag:"gam",g:[F,"Streak freeze"]},
 {tag:"use",g:[E,"3 Energy"]},
-{tag:"use",g:[E,"1 Energy","was the Christmas hat, which isn't built yet"]},
+{tag:"use",g:[E,"1 Energy"]},
 {tag:"gam",g:[X,"Double XP pass, 24 hours"]},
 {tag:"use",g:[K,"1 key"],paid:[G,"Gift a friend 2 Energy"]},
 {tag:"aes",g:[P,"Study pet outfit 1"],art:1},
@@ -199,58 +203,72 @@ const DOORS=[
 {tag:"aes",g:[P,"Study pet outfit 4: reindeer fit","the winter pet, yours forever; classy, not too Christmassy"],art:1}
 ];
 const DECISIONS=[
-{urgent:1,t:"Ship door 8 before midnight UTC tonight.",s:"It should be a Double XP pass for 24 hours. Main still gives 2 Energy, and every door after it still gives the old Energy amounts: each row below says what main gives."},
-{t:"Find the Christmas hat a new door, or cut it.",s:"Door 7 went out as 1 Energy because the hat isn't built."},
-{t:"Set Trophy's streak freeze cap to 3.",s:"It is 2 today, so a student holding 2 gets nothing from a third freeze door."},
-{t:"Build keys and 7-day expiry.",s:"One unit for every unlock, so students aren't juggling cheatsheet and topic tokens. Energy and keys left unused expire after 7 days."},
-{t:"Ship catch-up doors with the new art.",s:"Built and tested on localhost, not merged. On main a door from an earlier day still can't be opened."},
+{t:"Find the Christmas hat a door, or cut it.",s:"It was door 7's gift, but it isn't built yet."},
+{t:"Ship catch-up doors with the new art.",s:"Built and tested on localhost, not merged yet. Today a missed door can't be opened."},
 {t:"Make the new art.",s:"Study pet outfits (10, 15, 20, and the reindeer fit on 25), Let it snow animation (11), Santa Jojo loading screen (12), Christmas app icon (18), and the Christmas hat if it gets a new door. The Santa Jojo pet is cut."},
-{t:"Pick the mystery prize.",s:"It was the winter pet, which is now door 25's gift for everyone."},
-{t:"Change door 16 and 23's gifts in code.",s:"The built version gives Free an Energy reset, Lite 10 or 15 Energy, and Pro and Plus a streak freeze. Free gets 4 Energy on 16 and 5 on 23, and every paid plan the same amount to gift a friend, so no gift is over 5 Energy and nobody goes over 3 freezes."},
-{t:"Update the phone app's door labels.",s:"The app keeps its own gift table, so it shows the wrong gift on 16, 22 and 23 until it is updated."},
-{done:1,t:"Merge and deploy PR #14352.",s:"Merged December 4. Door 5 went out as a streak freeze and door 6 as 3 Energy."}
+{t:"Pick the mystery prize.",s:"It was the winter pet, which is now door 25's gift for everyone."}
 ];
 
+const DEV=[
+{t:"XP passes",d:[8,13,17,19,24],
+ have:"Nothing. XP isn't stored by us: Trophy turns metric events into points.",
+ build:"A pass per student with a multiplier (2× or 3×) and an end time, given by the door. Multiply the event value wherever XP is sent: <code>sendMetricEvent</code> in <code>lib/trophy/xp-service.ts</code>, plus <code>lib/trophy/daily-activity.ts</code>, <code>packages/trpc-edge/src/lib/trophy-services.ts</code> and <code>apps/workers/trophy-sync</code>. Most events send a value of 1, so check in Trophy that doubling the value doubles the points."},
+{t:"Gift Energy to a friend",d:[9,14,16,21,23],plan:"Lite, Pro and Plus",
+ have:"Friends (<code>user_friend</code>, <code>server/routers/friends.ts</code>). Idempotent Energy grants through Autumn, as the doors and referrals already do (<code>runIdempotentAutumnBalanceGrant</code>). Cheatsheet gifts are the closest model: <code>server/routers/cheatsheet-gifts.ts</code>.",
+ build:"The door gives the student 2 to 5 Energy to send. A procedure that sends it to one friend from <code>user_friend</code> and grants it to them, a record of the gift, and a notification for the friend. Decide what happens for a student with no friends yet."},
+{t:"Keys",d:[9,14,21],plan:"Free",
+ have:"Topic unlocks: notes, lessons and flashcards, with an <code>unlock_method</code> of FREE or ENERGY (<code>lib/autumn/topic-unlock.ts</code>, <code>acquire-topic-unlock.ts</code>). Cheatsheets open with Pro or a gift only.",
+ build:"A key balance (an Autumn feature, like Energy). Spending 1 key unlocks one topic or cheatsheet forever: add KEY to <code>unlock_method</code>, and a key path into cheatsheet access (<code>lib/cheatsheet-gifts/access.server.ts</code>). Keys not spent expire 7 days after the door."},
+{t:"Study pet outfits",d:[10,15,20,25],
+ have:"Study pets and who owns them: <code>shelf_item</code> and <code>user_shelf_item</code> (<code>lib/study-time/ultra-pet.server.ts</code>), the chosen pet in <code>users.preferences.studyTime.petCharacter</code>. No outfits. Door 25 gives the Winter Jojo costume today, which is Jojo in teach-me and chat, not the study pet.",
+ build:"Outfits the door grants and the student can put on: ownership (the shelf tables work), the outfit chosen in <code>preferences.studyTime</code>, and the outfit drawn on the pet in its Rive file, with the new art. Door 25 becomes the reindeer fit."},
+{t:"Let it snow background",d:[11],
+ have:"Snow only on the calendar's own cards (<code>card-snow.tsx</code>, mobile <code>CardSnow.tsx</code>). The only cosmetic a student owns today is a profile banner (<code>lib/profile-banners.ts</code>).",
+ build:"An unlock the door grants, a setting to turn it on and off, and the snow drawn behind the app on web and phone."},
+{t:"Santa Jojo loading screen",d:[12],
+ have:"Nothing: the loading screen and the phone splash are fixed.",
+ build:"An unlock, a setting, and the loader that shows Santa Jojo when it's on."},
+{t:"Christmas app icon",d:[18],
+ have:"Nothing: the phone app has one icon.",
+ build:"Alternate app icons in the phone app, which needs a new native build through app review, so it has to be submitted well before December 18. The setting to switch icons, granted by the door."},
+{t:"The door code for all of the above",d:[8],when:"Before door 8 opens on Tuesday, December 8",
+ have:"Doors only give Energy, streak freezes and the Winter Jojo costume (<code>lib/advent-calendar.ts</code>, <code>server/routers/advent-calendar.ts</code>, <code>server/lib/advent-calendar.ts</code>).",
+ build:"A gift type for each new door and its grant in <code>claimAdventDoor</code>. Change the web and phone copies of <code>lib/advent-calendar.ts</code> together (a test keeps them identical), plus <code>adventTodayLine</code>, <code>useAdventStrings.ts</code> and the web's message after a door opens."}
+];
+const QUICK=[
+{t:"Doors 16 and 23: 4 and 5 Energy for Free",s:"Change their numbers in <code>ENERGY_BY_DAY</code>, in both copies of <code>lib/advent-calendar.ts</code>. Lite, Pro and Plus get the friend gift instead (item 2 above)."},
+{t:"Door 22: a streak freeze",s:"Add 22 to <code>STREAK_FREEZE_DAYS</code>."},
+{t:"Streak freeze cap of 3",s:"A setting in the Trophy dashboard, not code. It is 2 today, so a student holding 2 gets nothing from a third freeze door."}
+];
 const ic=(n,cls="i")=>`<svg class="${cls}" aria-hidden="true"><use href="#${n}"/></svg>`;
 const wd=(d,len="short")=>new Date(Date.UTC(2026,11,d)).toLocaleDateString("en-GB",{weekday:len,timeZone:"UTC"});
-const plain=(d)=>!DOORS[d-1].paid;
 const planned=(d)=>DOORS[d-1].g[1];
-const matched=(d)=>plain(d)&&planned(d)===MAIN[d-1];
 
 function giftHTML(g,tag,label){
   return `<div class="gift">${ic(g[0],"i "+tag)}<div>${label?`<span class="plan">${label}</span>`:""}<b style="display:inline">${g[1]}</b>${g[2]?`<small>${g[2]}</small>`:""}</div></div>`;
 }
 const TAGS={aes:"Aesthetics",use:"Usage",gam:"Gamification"};
-function rowHTML(d){
-  const o=DOORS[d-1],past=d<=CHECKED;
+function rowHTML(d,o=DOORS[d-1]){
   const gifts=o.paid?giftHTML(o.g,o.tag,"Free")+giftHTML(o.paid,o.tag,"Lite, Pro, Plus"):giftHTML(o.g,o.tag);
-  let st;
-  if(past&&matched(d))st=`<span class="pill live">${ic("IconCheckmark1")}Went out as planned</span>`;
-  else if(past)st=`<span class="pill warn">Went out as ${MAIN[d-1]}</span>`;
-  else st=`${o.art?`<span class="pill art">New art</span>`:`<span class="pill">To build</span>`}<small>Main gives ${MAIN[d-1]}</small>`;
-  return `<li class="row${d<CHECKED?" past":""}${d===CHECKED?" now":""}" id="door-${d}">
-    <div class="day"><span class="dn">${d}</span><span class="dw">${wd(d)}</span></div>
+  return `<li class="row" ${d?`id="door-${d}"`:""}>
+    <div class="day">${d?`<span class="dn">${d}</span><span class="dw">${wd(d)}</span>`:`<span class="dn">–</span>`}</div>
     <div class="gifts">${gifts}</div>
-    <div class="meta"><span class="tag ${o.tag}">${TAGS[o.tag]}</span><div class="st">${st}</div></div>
+    <div class="meta"><span class="tag ${o.tag}">${TAGS[o.tag]}</span><div class="st">${o.art?`<span class="pill art">New art</span>`:""}</div></div>
   </li>`;
 }
 
 const range=(a,b)=>Array.from({length:Math.max(0,b-a+1)},(_,i)=>a+i);
-const up=range(CHECKED+1,25),past=range(1,CHECKED-1);
-document.getElementById("today").innerHTML=rowHTML(CHECKED);
-document.getElementById("up").innerHTML=up.map(rowHTML).join("");
-document.getElementById("past").innerHTML=past.map(rowHTML).join("");
+const up=range(CHECKED+1,25);
+document.getElementById("up").innerHTML=up.map(d=>rowHTML(d)).join("");
+document.getElementById("nodoor").innerHTML=rowHTML(0,HAT);
 document.getElementById("c-up").textContent=`${up.length} doors`;
-document.getElementById("c-past").textContent=`${past.length} doors`;
-document.getElementById("sub").textContent=`${wd(CHECKED,"long")}, December ${CHECKED}: door ${CHECKED} of 25 is open. Statuses checked against main that day.`;
+document.getElementById("sub").textContent=`What's behind each door still to open. Door ${CHECKED+1} opens ${wd(CHECKED+1,"long")}, December ${CHECKED+1}, at midnight UTC.`;
 
-document.getElementById("strip").innerHTML=range(1,25).map(d=>{
-  const five=d>=10&&d%5===0;let cls="ds",inner=String(d),lab="coming up";
-  if(d<=CHECKED&&matched(d)){cls+=" on";inner=ic("IconCheckmark1","");lab="went out as planned"}
-  else if(d<=CHECKED){cls+=" off";inner="!";lab=`went out as ${MAIN[d-1]}`}
-  else if(five){cls+=" five";inner=ic("IconPets","");lab="a study pet outfit"}
-  if(d===CHECKED)cls+=" today";
-  return `<a class="${cls}" href="#door-${d}" role="listitem" aria-label="Door ${d}, ${lab}" title="Door ${d}: ${planned(d)}">${inner}</a>`;
+document.getElementById("strip").innerHTML=up.map(d=>{
+  const five=d%5===0;let cls="ds",inner=String(d),lab=planned(d);
+  if(five){cls+=" five";inner=ic("IconPets","")}
+  if(d===CHECKED+1)cls+=" today";
+  return `<a class="${cls}" href="#door-${d}" role="listitem" aria-label="Door ${d}, ${lab}" title="Door ${d}: ${lab}">${inner}</a>`;
 }).join("");
 
 const art=up.filter(d=>DOORS[d-1].art).length;
@@ -259,16 +277,19 @@ function left(){const s=Math.floor((opensAt-Date.now())/1000);if(s<=0)return "";
 function tick(){
   const l=left();
   document.getElementById("stats").innerHTML=`
-    <div class="stat"><span class="lab">${ic("IconCalendarDays")}Doors open</span><span class="num">${CHECKED}<span>of 25</span></span></div>
     <div class="stat"><span class="lab">${ic("IconClock")}Door ${nextDoor} opens</span><span class="num">${l?`in ${l}`:"Open"}</span></div>
-    <div class="stat"><span class="lab">${ic("IconHammer")}Still to ship</span><span class="num">${up.length}<span>doors, ${art} need new art</span></span></div>`;
+    <div class="stat"><span class="lab">${ic("IconCalendarDays")}Doors to ship</span><span class="num">${up.length}<span>of 25</span></span></div>
+    <div class="stat"><span class="lab">${ic("IconImages1")}New art</span><span class="num">${art}<span>doors, and the hat</span></span></div>`;
   const g=DOORS[nextDoor-1];
   document.getElementById("next").innerHTML=l
-    ?`${ic("IconClock")}<div><p class="t">Door ${nextDoor} opens in ${l}, and main still gives ${MAIN[nextDoor-1]}.</p><p class="muted">Planned: ${g.g[1]}${g.paid?` (Lite, Pro and Plus: ${g.paid[1]})`:""}. Ship it before midnight UTC, or students get the old gift.</p></div>`
-    :`${ic("IconClock")}<div><p class="t">Door ${nextDoor} is open now.</p><p class="muted">This list was last checked against main on December ${CHECKED}, so check what it gave before trusting the statuses below.</p></div>`;
+    ?`${ic("IconClock")}<div><p class="t">Door ${nextDoor} opens in ${l}: ${g.g[1]}${g.paid?` (Lite, Pro and Plus: ${g.paid[1]})`:""}.</p><p class="muted">Ship it before midnight UTC.</p></div>`
+    :`${ic("IconClock")}<div><p class="t">Door ${nextDoor} is open now.</p><p class="muted">This list starts at door ${nextDoor}, so it needs moving on a day.</p></div>`;
 }
 tick();setInterval(tick,30000);
 
+const doorsTxt=(d)=>(d.length>1?"Doors ":"Door ")+d.map(n=>n).join(", ").replace(/, (\d+)$/," and $1")+`${d.length>1?", first on ":", "}${wd(d[0],"long")}, December ${d[0]}`;
+document.getElementById("devlist").innerHTML=DEV.map((x,i)=>`<li><span class="k">${i+1}</span><div><b>${x.t}</b><span class="when">${x.when||doorsTxt(x.d)}${x.plan?` · ${x.plan}`:""}</span><dl><dt>Already there</dt><dd>${x.have}</dd><dt>To build</dt><dd>${x.build}</dd></dl></div></li>`).join("");
+document.getElementById("quick").innerHTML=QUICK.map((x,i)=>`<li><span class="k">${i+1}</span><div><b>${x.t}</b><span>${x.s}</span></div></li>`).join("");
 document.getElementById("dec").innerHTML=DECISIONS.map((x,i)=>`<li class="${x.done?"done":""}${x.urgent?" urgent":""}"><span class="k">${x.done?ic("IconCheckmark1",""):i+1}</span><div><b>${x.t}</b><span>${x.s}</span></div></li>`).join("");
 </script>
 </body></html>
