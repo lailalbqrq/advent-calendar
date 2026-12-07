@@ -184,10 +184,10 @@ const DOORS=[
 {tag:"use",g:[E,"3 Energy"]},
 {tag:"use",g:[E,"1 Energy"]},
 {tag:"gam",g:[X,"Double XP pass, 24 hours"]},
-{tag:"use",g:[K,"1 key"],paid:[G,"Gift a friend 2 Energy"]},
+{tag:"aes",g:["IconLoader","Santa Jojo loading screen"],art:1},
 {tag:"aes",g:[P,"Study pet outfit 1"],art:1},
 {tag:"aes",g:["IconImages1","Let it snow background animation"],art:1},
-{tag:"aes",g:["IconLoader","Santa Jojo loading screen"],art:1},
+{tag:"use",g:[K,"1 key"],paid:[G,"Gift a friend 2 Energy"]},
 {tag:"gam",g:[X,"Double XP pass, 24 hours"]},
 {tag:"use",g:[K,"1 key"],paid:[G,"Gift a friend 3 Energy"]},
 {tag:"aes",g:[P,"Study pet outfit 2"],art:1},
@@ -205,7 +205,7 @@ const DOORS=[
 const DECISIONS=[
 {t:"Find the Christmas hat a door, or cut it.",s:"It was door 7's gift, but it isn't built yet."},
 {t:"Ship catch-up doors with the new art.",s:"Built and tested on localhost, not merged yet. Today a missed door can't be opened."},
-{t:"Make the new art.",s:"Study pet outfits (10, 15, 20, and the reindeer fit on 25), Let it snow animation (11), Santa Jojo loading screen (12), Christmas app icon (18), and the Christmas hat if it gets a new door. The Santa Jojo pet is cut."},
+{t:"Make the new art.",s:"Study pet outfits (10, 15, 20, and the reindeer fit on 25), Let it snow animation (11), Santa Jojo loading screen (9), Christmas app icon (18), and the Christmas hat if it gets a new door. The Santa Jojo pet is cut."},
 {t:"Pick the mystery prize.",s:"It was the winter pet, which is now door 25's gift for everyone."}
 ];
 
@@ -213,10 +213,10 @@ const DEV=[
 {t:"XP passes",d:[8,13,17,19,24],
  have:"Nothing. XP isn't stored by us: Trophy turns metric events into points.",
  build:"A pass per student with a multiplier (2× or 3×) and an end time, given by the door. Multiply the event value wherever XP is sent: <code>sendMetricEvent</code> in <code>lib/trophy/xp-service.ts</code>, plus <code>lib/trophy/daily-activity.ts</code>, <code>packages/trpc-edge/src/lib/trophy-services.ts</code> and <code>apps/workers/trophy-sync</code>. Most events send a value of 1, so check in Trophy that doubling the value doubles the points."},
-{t:"Gift Energy to a friend",d:[9,14,16,21,23],plan:"Lite, Pro and Plus",
+{t:"Gift Energy to a friend",d:[12,14,16,21,23],plan:"Lite, Pro and Plus",
  have:"Friends (<code>user_friend</code>, <code>server/routers/friends.ts</code>). Idempotent Energy grants through Autumn, as the doors and referrals already do (<code>runIdempotentAutumnBalanceGrant</code>). Cheatsheet gifts are the closest model: <code>server/routers/cheatsheet-gifts.ts</code>.",
  build:"The door gives the student 2 to 5 Energy to send. A procedure that sends it to one friend from <code>user_friend</code> and grants it to them, a record of the gift, and a notification for the friend. Decide what happens for a student with no friends yet."},
-{t:"Keys",d:[9,14,21],plan:"Free",
+{t:"Keys",d:[12,14,21],plan:"Free",
  have:"Topic unlocks: notes, lessons and flashcards, with an <code>unlock_method</code> of FREE or ENERGY (<code>lib/autumn/topic-unlock.ts</code>, <code>acquire-topic-unlock.ts</code>). Cheatsheets open with Pro or a gift only.",
  build:"A key balance (an Autumn feature, like Energy). Spending 1 key unlocks one topic or cheatsheet forever: add KEY to <code>unlock_method</code>, and a key path into cheatsheet access (<code>lib/cheatsheet-gifts/access.server.ts</code>). Keys not spent expire 7 days after the door."},
 {t:"Study pet outfits",d:[10,15,20,25],
@@ -225,7 +225,7 @@ const DEV=[
 {t:"Let it snow background",d:[11],
  have:"Snow only on the calendar's own cards (<code>card-snow.tsx</code>, mobile <code>CardSnow.tsx</code>). The only cosmetic a student owns today is a profile banner (<code>lib/profile-banners.ts</code>).",
  build:"An unlock the door grants, a setting to turn it on and off, and the snow drawn behind the app on web and phone."},
-{t:"Santa Jojo loading screen",d:[12],
+{t:"Santa Jojo loading screen",d:[9],
  have:"Nothing: the loading screen and the phone splash are fixed.",
  build:"An unlock, a setting, and the loader that shows Santa Jojo when it's on."},
 {t:"Christmas app icon",d:[18],
@@ -288,6 +288,7 @@ function tick(){
 tick();setInterval(tick,30000);
 
 const doorsTxt=(d)=>(d.length>1?"Doors ":"Door ")+d.map(n=>n).join(", ").replace(/, (\d+)$/," and $1")+`${d.length>1?", first on ":", "}${wd(d[0],"long")}, December ${d[0]}`;
+DEV.sort((a,b)=>(a.when?99:a.d[0])-(b.when?99:b.d[0]));
 document.getElementById("devlist").innerHTML=DEV.map((x,i)=>`<li><span class="k">${i+1}</span><div><b>${x.t}</b><span class="when">${x.when||doorsTxt(x.d)}${x.plan?` · ${x.plan}`:""}</span><dl><dt>Already there</dt><dd>${x.have}</dd><dt>To build</dt><dd>${x.build}</dd></dl></div></li>`).join("");
 document.getElementById("quick").innerHTML=QUICK.map((x,i)=>`<li><span class="k">${i+1}</span><div><b>${x.t}</b><span>${x.s}</span></div></li>`).join("");
 document.getElementById("dec").innerHTML=DECISIONS.map((x,i)=>`<li class="${x.done?"done":""}${x.urgent?" urgent":""}"><span class="k">${x.done?ic("IconCheckmark1",""):i+1}</span><div><b>${x.t}</b><span>${x.s}</span></div></li>`).join("");
