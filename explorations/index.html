@@ -15,6 +15,13 @@ h1{font-size:30px;margin:0 0 8px;letter-spacing:-.02em}
 nav.jump{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 8px}
 nav.jump a{padding:6px 12px;border:2px solid var(--line);border-radius:999px;text-decoration:none;color:var(--fg);font-weight:500;font-size:14px}
 .sec{margin-top:48px}
+/* Full page: the prototype itself, with the picks in place. */
+.fctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px}
+.fseg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
+.fseg button{border:2px solid transparent;background:none;border-radius:8px;padding:4px 14px;font:500 14px Inter,sans-serif;color:var(--mute);cursor:pointer}
+.fseg button[aria-pressed=true]{background:var(--card);border-color:var(--line);color:var(--fg);font-weight:600}
+.fctl .btn{height:40px}
+.fframe{display:block;width:100%;border:0;border-radius:16px;background:var(--soft);min-height:600px}
 h2{font-size:22px;margin:0 0 6px}
 .now{color:var(--mute);margin:0 0 16px;max-width:760px}.now b{color:var(--fg)}
 .opts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -140,7 +147,18 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:600}
 <div class="wrap">
 <h1>Mockup explorations</h1>
 <p class="now">The mock student: today is December 5. Doors 1 to 3 are open and door 4 is still closed. Every gift follows the gift list.</p>
-<nav class="jump"><a href="#counter">Counter</a><a href="#next">Next steps</a><a href="#toasts">Toasts</a><a href="#upcoming">Upcoming</a><a href="#pick">My picks</a></nav>
+<nav class="jump"><a href="#full">Full page</a><a href="#counter">Counter</a><a href="#next">Next steps</a><a href="#toasts">Toasts</a><a href="#upcoming">Upcoming</a><a href="#pick">My picks</a></nav>
+
+<section class="sec" id="full">
+  <h2>Full page</h2>
+  <p class="now">Your picks on the whole page. Beside the calendar: the door strip, the big countdown, or both. In place of the banner: one card with one button, and today's list under it. No toast: after the door opens, Jojo says tomorrow's riddle as he walks to tomorrow's door, then it fades. Nothing to tap or close. The speech bubble is a placeholder. The mock student is on <span id="fday"></span> with door 4 still closed, and today's door opens by itself a few seconds in.</p>
+  <div class="fctl">
+    <div class="fseg" data-k="mock" role="group" aria-label="Counter"><button type="button" data-v="strip">Door strip</button><button type="button" data-v="countdown">Big countdown</button><button type="button" data-v="both">Both</button></div>
+    <div class="fseg" data-k="device" role="group" aria-label="Device"><button type="button" data-v="laptop">Laptop</button><button type="button" data-v="phone">Phone</button></div>
+    <button class="btn secondary" type="button" id="fplay">Play again</button>
+  </div>
+  <iframe class="fframe" id="fframe" title="Full page mockup" scrolling="no"></iframe>
+</section>
 
 <section class="sec" id="counter">
   <h2>Counter</h2>
@@ -225,6 +243,21 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:600}
 </ol></section>
 </div>
 <script>
+// Full page: the prototype in bare mode. The calendar follows the site's light or dark switch.
+(()=>{
+  const F={mock:"both",device:"laptop"},fr=document.getElementById("fframe");
+  const n=new Date(),day=n.getUTCMonth()===11&&n.getUTCDate()<=25?Math.max(5,n.getUTCDate()):8;
+  document.getElementById("fday").textContent=`December ${day}`;
+  const src=()=>`../prototype/index.html?bare=1&mock=${F.mock}&device=${F.device}&theme=${document.documentElement.dataset.theme||"light"}&day=${day}&missed=1&play=1`;
+  const paint=()=>document.querySelectorAll(".fseg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(F[g.dataset.k]===b.dataset.v))));
+  const load=()=>{fr.src=src();paint()};
+  // The frame grows to the page inside it, so the page scrolls as one.
+  let ro;fr.addEventListener("load",()=>{try{const body=fr.contentDocument.body;const size=()=>fr.style.height=body.scrollHeight+"px";size();ro?.disconnect();ro=new ResizeObserver(size);ro.observe(body)}catch(e){}});
+  document.querySelectorAll(".fseg").forEach(g=>g.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;F[g.dataset.k]=b.dataset.v;load()}));
+  document.getElementById("fplay").addEventListener("click",load);
+  new MutationObserver(load).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
+  load();
+})();
 const GIFT={"1":["IconLightning","2 Energy"],"2":["IconLightning","1 Energy"],"3":["IconSnowFlakes","Streak freeze"],"4":["IconLightning","2 Energy"],"5":["IconSnowFlakes","Streak freeze"],"6":["IconLightning","3 Energy"],"7":["IconHatSparkle","Christmas hat"],"8":["IconSparkle3","Double XP pass, 24 hours"],"9":["IconKey1","1 key"],"10":["IconPets","Study pet outfit 1"],"11":["IconImages1","Let it snow background"],"12":["IconLoader","Santa Jojo loading screen"],"13":["IconSparkle3","Double XP pass, 24 hours"],"14":["IconKey1","1 key"],"15":["IconPets","Study pet outfit 2"],"16":["IconLightning","4 Energy"],"17":["IconSparkle3","Double XP pass, 48 hours"],"18":["IconApps","Christmas app icon"],"19":["IconSparkle3","Triple XP pass, 24 hours"],"20":["IconPets","Study pet outfit 3"],"21":["IconKey1","1 key"],"22":["IconSnowFlakes","Streak freeze"],"23":["IconLightning","5 Energy"],"24":["IconSparkle3","Triple XP pass, 48 hours"],"25":["IconPets","Reindeer fit"]},RIDDLES={"1":"Tomorrow's gift is small, but it still sparks.","2":"Tomorrow, something cold keeps your streak warm.","3":"Tomorrow sparks twice.","4":"Saturday brings ice, so your streak survives a lie-in.","5":"Sunday crackles three times over.","6":"Tomorrow's gift sits on your head and isn't a thought.","7":"Tomorrow, everything you do counts twice.","8":"Tomorrow's gift is better shared, or it opens something for good.","9":"Keep counting in fives. From tomorrow, every fifth door, your study pet gets dressed up.","10":"Tomorrow, it snows wherever you study.","11":"Tomorrow, even waiting wears a red hat.","12":"Tomorrow counts twice again.","13":"Tomorrow fits in a pocket, or in a friend's.","14":"Fifteen is a fifth door. The wardrobe grows.","15":"Tomorrow crackles four times over.","16":"Tomorrow counts twice, for two whole days.","17":"Tomorrow, your home screen puts on a hat.","18":"Tomorrow, everything counts three times.","19":"Twenty is a fifth door. Paws, again.","20":"Tomorrow fits in a pocket, or in a friend's.","21":"Tomorrow, ice for the Christmas break.","22":"Tomorrow crackles five times over.","23":"Tomorrow counts three times, for two whole days.","24":"The last fifth door. Something with antlers, yours to keep.","25":"That's every door. Merry Christmas!"},ADDED={"1":"2 Energy added","2":"1 Energy added","3":"Streak freeze added","4":"2 Energy added","5":"Streak freeze added","6":"3 Energy added","7":"Christmas hat added","8":"Double XP pass is on","9":"1 key added","10":"Study pet outfit 1 unlocked","11":"Let it snow background added","12":"Santa Jojo loading screen added","13":"Double XP pass is on","14":"1 key added","15":"Study pet outfit 2 unlocked","16":"4 Energy added","17":"Double XP pass is on","18":"Christmas app icon added","19":"Triple XP pass is on","20":"Study pet outfit 3 unlocked","21":"1 key added","22":"Streak freeze added","23":"5 Energy added","24":"Triple XP pass is on","25":"Reindeer fit unlocked"};
 // Live clocks to the next door: midnight UTC.
 const left=()=>{const n=new Date(),m=Date.UTC(n.getUTCFullYear(),n.getUTCMonth(),n.getUTCDate()+1);const s=Math.max(0,Math.floor((m-n)/1000));return[Math.floor(s/3600),Math.floor(s/60)%60,s%60]};
