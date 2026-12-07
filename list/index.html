@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Advent calendar gift list</title>
+<script>(()=>{const m=matchMedia("(prefers-color-scheme:dark)"),set=()=>{document.documentElement.dataset.theme=localStorage.getItem("ac-theme")||(m.matches?"dark":"light")};set();addEventListener("storage",e=>{if(e.key==="ac-theme")set()});m.addEventListener("change",set)})()</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#fafafa;--card:#fff;--fg:#0a0a0a;--mute:#666;--line:#e5e5e5;--soft:#f5f5f5;--acc:#e6f0ff;--acc-fg:#1447e6;--run:#2b7fff;
   --warn-bg:#fffbeb;--warn-line:#fcd34d;--warn-fg:#b45309;--ok:#16a34a;--pet:#db2777;
-  --aes-bg:#e0f2fe;--aes-fg:#075985;--use-bg:#ede9fe;--use-fg:#5b21b6;--gam-bg:#ffedd5;--gam-fg:#9a3412;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#0a0a0a;--card:#141414;--fg:#fafafa;--mute:#a3a3a3;--line:#262626;--soft:#1f1f1f;--acc:#172554;--acc-fg:#8ec5ff;--run:#2b7fff;
+  --aes-bg:#e0f2fe;--aes-fg:#075985;--use-bg:#ede9fe;--use-fg:#5b21b6;--gam-bg:#ffedd5;--gam-fg:#9a3412;color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0a0a;--card:#141414;--fg:#fafafa;--mute:#a3a3a3;--line:#262626;--soft:#1f1f1f;--acc:#172554;--acc-fg:#8ec5ff;--run:#2b7fff;
   --warn-bg:#1f1503;--warn-line:#78350f;--warn-fg:#fbbf24;--ok:#4ade80;--pet:#f472b6;
-  --aes-bg:#082f49;--aes-fg:#bae6fd;--use-bg:#2e1065;--use-fg:#ddd6fe;--gam-bg:#431407;--gam-fg:#fed7aa}}
+  --aes-bg:#082f49;--aes-fg:#bae6fd;--use-bg:#2e1065;--use-fg:#ddd6fe;--gam-bg:#431407;--gam-fg:#fed7aa}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:960px;margin:0 auto;padding:40px 24px 80px;display:grid;gap:16px}

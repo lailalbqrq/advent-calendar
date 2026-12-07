@@ -1,27 +1,40 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Winter advent calendar</title>
+<script>(()=>{const m=matchMedia("(prefers-color-scheme:dark)"),set=()=>{document.documentElement.dataset.theme=localStorage.getItem("ac-theme")||(m.matches?"dark":"light")};set();addEventListener("storage",e=>{if(e.key==="ac-theme")set()});m.addEventListener("change",set)})()</script>
+
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--fg:#0a0a0a;--mute:#525252;--line:#e5e5e5;--soft:#f5f5f5;color-scheme:light dark}
-@media (prefers-color-scheme:dark){:root{--bg:#0a0a0a;--fg:#fafafa;--mute:#a3a3a3;--line:#262626;--soft:#171717}}
+:root{--bg:#fff;--fg:#0a0a0a;--mute:#525252;--line:#e5e5e5;--soft:#f5f5f5;color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0a0a0a;--fg:#fafafa;--mute:#a3a3a3;--line:#262626;--soft:#171717}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif}
 body{display:flex;flex-direction:column}
-nav{flex:none;display:flex;justify-content:center;padding:10px 12px;border-bottom:2px solid var(--line);background:var(--bg)}
+nav{flex:none;position:relative;display:flex;justify-content:center;padding:10px 12px;border-bottom:2px solid var(--line);background:var(--bg)}
 .tabs{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
 .tabs a{padding:6px 16px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500;white-space:nowrap}
 .tabs a[aria-current="page"]{background:var(--bg);color:var(--fg);font-weight:600;border:2px solid var(--line);padding:4px 14px}
 main{flex:1;position:relative;min-height:0}
 iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden}
 iframe.on{visibility:visible}
+/* Theme switch: names what it will do, like the platform's profile menu ("Switch to Dark"). */
+.mode{position:absolute;right:12px;top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--fg);font:500 14px Inter,system-ui,sans-serif;cursor:pointer}
+.mode:hover{background:var(--soft)}
+.mode svg{width:20px;height:20px;opacity:.6}
+@media (max-width:640px){.mode span{display:none}.mode{width:40px;padding:0;justify-content:center}nav{justify-content:flex-start}}
 @media (max-width:420px){.tabs a{padding:6px 10px}.tabs a[aria-current="page"]{padding:4px 8px}}
 </style></head><body>
 <nav aria-label="Pages"><div class="tabs">
 <a href="#list" data-p="list">List</a>
 <a href="#prototype" data-p="prototype">Prototype</a>
 <a href="#explorations" data-p="explorations">Mockup explorations</a>
-</div></nav>
+</div>
+<button class="mode" id="mode" type="button"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none"><use href="#ic"/></svg><span></span></button>
+</nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="IconMoon" viewBox="0 0 24 24" fill="none"><path d="M20.9638 12.7674C19.8361 13.5447 18.4693 13.9998 16.9961 13.9998C13.1301 13.9998 9.99609 10.8657 9.99609 6.99975C9.99609 5.52667 10.4511 4.15987 11.2283 3.03223C6.61911 3.42277 3 7.28768 3 11.9979C3 16.9674 7.0286 20.996 11.9981 20.996C16.7084 20.996 20.5734 17.3767 20.9638 12.7674Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconSun" viewBox="0 0 24 24" fill="none"><path d="M12 3V2M12 22V21M18.3598 5.64005L19.0698 4.93005M4.93016 19.07L5.64016 18.36M21 12H22M2 12H3M18.3598 18.36L19.0698 19.07M4.93016 4.93005L5.64016 5.64005M15.5355 8.46447C17.4882 10.4171 17.4882 13.5829 15.5355 15.5355C13.5829 17.4882 10.4171 17.4882 8.46447 15.5355C6.51185 13.5829 6.51185 10.4171 8.46447 8.46447C10.4171 6.51185 13.5829 6.51185 15.5355 8.46447Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
 <main>
 <iframe data-p="list" title="Gift list" src="list/index.html"></iframe>
 <iframe data-p="prototype" title="Prototype" src="prototype/index.html"></iframe>
@@ -33,5 +46,16 @@ const show=()=>{const p=["list","prototype","explorations"].includes(location.ha
   document.querySelectorAll("iframe").forEach(f=>f.classList.toggle("on",f.dataset.p===p));
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.p===p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});};
 addEventListener("hashchange",show);show();
+// Light or dark for the whole site. The choice is saved, and the pages inside pick it up from storage.
+const modeBtn=document.getElementById("mode");
+function paintMode(){const dark=document.documentElement.dataset.theme==="dark",next=dark?"Light":"Dark";
+  modeBtn.querySelector("use").setAttribute("href",dark?"#IconSun":"#IconMoon");
+  modeBtn.querySelector("span").textContent="Switch to "+next;modeBtn.setAttribute("aria-label","Switch to "+next.toLowerCase()+" mode");}
+modeBtn.addEventListener("click",()=>{const next=document.documentElement.dataset.theme==="dark"?"light":"dark";
+  localStorage.setItem("ac-theme",next);document.documentElement.dataset.theme=next;
+  // Same-origin pages also get a storage event; set them directly too so the switch is instant.
+  document.querySelectorAll("iframe").forEach(f=>{try{f.contentDocument.documentElement.dataset.theme=next}catch(e){}});
+  paintMode();});
+paintMode();new MutationObserver(paintMode).observe(document.documentElement,{attributes:true,attributeFilter:["data-theme"]});
 </script>
 </body></html>
