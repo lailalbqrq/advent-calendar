@@ -1184,12 +1184,13 @@ const GLOBE_SCENE=`<svg class="scene" viewBox="0 0 360 200" preserveAspectRatio=
 
 // One card beside the doors: the mystery gift and how close you are, then Upcoming and Your gifts.
 // Optimized: the to-dos sit under the snow globe until they're done, then the countdown takes their place.
-// While doors are waiting, the tiles are just those doors; once they're all open, this week.
+// The tiles follow the order to do things in: today's door first; once it's open, any earlier
+// doors still closed; once those are open too, this week's seven days, to place today in the week.
 function weekTicker(){
-  const open=Array.from({length:S.day},(_,i)=>i+1).filter(d=>{const st=status(d);return st==="missed"||st==="today"});
+  const open=status(S.day)==="today"?[S.day]:Array.from({length:S.day-1},(_,i)=>i+1).filter(d=>status(d)==="missed");
   const a=Math.min(Math.max(1,S.day-2),LAST-6);
   const days=open.length?open.slice(-7):Array.from({length:7},(_,i)=>a+i);
-  return `<div class="tick7${open.length?` few n${days.length}`:""}" role="list" aria-label="${open.length?"Doors to open":"This week"}">${days.map(d=>{
+  return `<div class="tick7${open.length?` few n${days.length}`:""}" role="list" aria-label="${open.length?(open[0]===S.day?"Today's door":"Earlier doors to open"):"This week"}">${days.map(d=>{
     const st=status(d),g=shown(d),outfit=d%5===0&&d<LAST;let cls="tl",icon="IconGift1",lab;
     if(st==="claimed"){cls+=" on";icon=iconOf(g);lab=g.g}
     else if(st==="missed"){cls+=" wait";lab="not opened yet"}
