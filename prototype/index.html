@@ -426,6 +426,12 @@ button.leaf.frozen{cursor:pointer}
 .pickh{margin:0 0 4px;font-size:16px;font-weight:500;letter-spacing:-.01em}
 .panel.stp{height:auto;overflow:visible;margin-right:0;padding-right:0}
 /* Optimized: gifts and upcoming are one list, three days tall. Scrolling up is the past. */
+.opt .layout{align-items:stretch}
+/* Optimized: the side card is as tall as the calendar; the list takes whatever height is left,
+   and never less than three days. */
+.opt .layout>.col:last-child>.card{display:flex;flex-direction:column}
+.opt .layout>.col:last-child>.card>.pad{flex:1;display:flex;flex-direction:column}
+.opt .panel.tlp{flex:1 1 0;height:auto}
 .panel.tlp{position:relative;margin-right:0;padding-right:0;scroll-snap-type:y proximity}
 .panel.tlp .wk li{scroll-snap-align:start}
 .wk li.todo{display:block;min-height:0;padding:8px 0;border-top:0}
@@ -1192,7 +1198,7 @@ function sideCard(theme){
 }
 
 function appHTML(theme){
-  return `<div class="app ${theme}"><h1>Advent calendar</h1><div class="layout"><div class="col">${calendarCard()}</div><div class="col">${S.mock!=="built"&&S.layout==="side"&&S.view!=="opt"?nextSteps("card"):""}${sideCard(theme)}</div></div></div>`;
+  return `<div class="app ${theme}${S.view==="opt"?" opt":""}"><h1>Advent calendar</h1><div class="layout"><div class="col">${calendarCard()}</div><div class="col">${S.mock!=="built"&&S.layout==="side"&&S.view!=="opt"?nextSteps("card"):""}${sideCard(theme)}</div></div></div>`;
 }
 
 // Upcoming puts today at the top; Your gifts shows the three days before it.
@@ -1224,7 +1230,7 @@ function render(){
   if(S.view==="opt")stage.querySelectorAll(".frame").forEach(fr=>{
     const sp=fr.querySelector(".strip"),ch=sp&&sp.querySelector('[aria-pressed="true"]');if(ch)sp.scrollLeft=ch.offsetLeft-(sp.clientWidth-ch.offsetWidth)/2;
     const p=fr.querySelector(".panel.tlp"),k=kept[fr.dataset.theme];
-    if(p){const all=[...p.querySelectorAll("[data-row]")],i0=Math.min(S.day-1,all.length-3),a=all[i0],z=all[i0+2];p.style.height=(z.offsetTop+z.offsetHeight-a.offsetTop)+"px";if(k&&k[0]==="line"&&k[2]===S.day)p.scrollTop=k[1];else lineTo(p,S.tab);spy(p);p.addEventListener("scroll",()=>spy(p),{passive:true})}
+    if(p){const all=[...p.querySelectorAll("[data-row]")],i0=Math.min(S.day-1,all.length-3),a=all[i0],z=all[i0+2];p.style.minHeight=(z.offsetTop+z.offsetHeight-a.offsetTop)+"px";if(k&&k[0]==="line"&&k[2]===S.day)p.scrollTop=k[1];else lineTo(p,S.tab);spy(p);p.addEventListener("scroll",()=>spy(p),{passive:true})}
   });
   stage.querySelectorAll(".frame").forEach(fr=>{const p=fr.querySelector(".panel"),k=kept[fr.dataset.theme];if(!p||p.classList.contains("tlp"))return;
     if(k&&k[0]===S.tab)p.scrollTop=k[1];
