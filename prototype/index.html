@@ -864,6 +864,7 @@ function calendarCard(){
   return `<section class="card cal" aria-labelledby="cal-h" style="position:relative">
     <div class="between">
       <h2 class="row" id="cal-h">${ic("IconCalendarDays","i muted")}December 1–25</h2>
+      ${S.view==="opt"?`<p class="muted small" style="margin:0">Open all ${LAST} doors to win the mystery prize.</p>`:""}
       ${S.mock==="built"&&headTimer()?`<p class="row muted timerline" role="timer">${ic("IconClock","i")}<span data-head>${headTimer()}</span></p>`:""}
     </div>
     ${S.mock==="built"?`<div class="banner">${ic(icon)}<p>${text}</p>${st==="today"?`<button class="btn primary" type="button" data-open="${S.day}">Open door ${S.day}</button>`:""}</div>`:S.layout==="side"?"":nextSteps()}
@@ -1173,7 +1174,7 @@ function weekTicker(){
     return `<div class="${cls}" role="listitem" aria-label="December ${d}, ${lab}"><span class="dw">${dw}</span>${box}<b>${d}</b></div>`}).join("")}</div>`;
 }
 function optTop(){
-  const html=nextSteps("flat"),terms=`<p class="muted small" style="margin:0">Open all ${LAST} doors to win the mystery prize.</p>`;
+  const html=nextSteps("flat"),terms=""; // Optimized: the prize line sits beside "December 1–25".
   if(nextSteps.next)return `<div class="counter">${html.replace(/<ul class="checks">[\s\S]*?<\/ul>/,"")}${weekTicker()}${terms}</div>`;
   if(S.day>=LAST)return `<div class="counter center"><div class="mini"><p class="rl"><q>${RIDDLES[LAST]}</q></p></div>${weekTicker()}${terms}</div>`;
   return `<div class="counter"><section class="steps flat" aria-label="Next door"><div class="sh">${ic("IconGift1","hi")}<p>Door ${S.day+1} <q class="clue">${RIDDLES[S.day]}</q></p></div><div class="btn wide timer" role="timer" aria-label="Opens in">${ic("IconClock","")}<b data-clock>${clock()}</b></div></section>${weekTicker()}${terms}</div>`;
