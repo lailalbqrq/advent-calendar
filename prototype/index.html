@@ -198,6 +198,10 @@ button.leaf.frozen{cursor:pointer}
 
 /* Winter Jojo card */
 .prize-art{position:relative;height:200px;overflow:hidden;border-radius:14px 14px 0 0;--sky1:#bfe3fb;--sky2:#f0f9ff;--far:#e0f2fe;--near:#fff}
+/* Optimized: the red advent house, the live calendar's own scene (advent-calendar.tsx), at its own
+   686 by 408 proportions, with the snow still falling over it. */
+.prize-art.house{height:auto}
+.prize-art .house{display:block;width:100%;height:auto}
 .dark .prize-art{--sky1:#0b1f4d;--sky2:#24427f;--far:#b8d8f2;--near:#e0f2fe}
 .prize-art .scene{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 .prize-art .far{fill:var(--far)}
@@ -1228,6 +1232,7 @@ function optTop(){
 const clock=()=>{const s=Math.max(0,Math.floor((nextMidnight()-Date.now())/1000));return `${Math.floor(s/3600)}:${pad2(Math.floor(s/60)%60)}:${pad2(s%60)}`};
 // Today's to-dos head the Upcoming part of the list until they're all done.
 function todoItem(){nextSteps();return nextSteps.rest?`<li class="todo" aria-label="To do"><ul class="checks">${nextSteps.rest}</ul></li>`:""}
+const HOUSE='<img class="house" src="https://assets.revisiondojo.com/assets/images/jojo/calendar.svg?v=2" width="686" height="408" alt="">';
 function sideCard(theme){
   const list=claimed();
   const tabs=[["upcoming","Upcoming"],["gifts",`Your gifts <span class="count">${list.length}</span>`]];
@@ -1235,7 +1240,7 @@ function sideCard(theme){
   const panel=line?linePanel():S.tab==="gifts"?giftsPanel(list):week?weekPanel():doorsPanel();
   const flakes=reduce?"":Array.from({length:14},(_,i)=>`<span class="flake" style="left:${(i*7.3+3)%100}%;animation-duration:${5+(i%5)}s;animation-delay:-${((T()+i*1.37)%(5+(i%5))).toFixed(2)}s;transform:scale(${.6+(i%3)*.25})"></span>`).join("");
   return `<section class="card" aria-label="Your advent">
-    <div class="prize-art" aria-hidden="true">${GLOBE_SCENE}${flakes}</div>
+    <div class="prize-art${S.view==="opt"?" house":""}" aria-hidden="true">${S.view==="opt"?HOUSE:GLOBE_SCENE}${flakes}</div>
     <div class="pad">
       <div class="prize">${S.mock==="built"?prizePanel():S.view==="opt"?optTop():counterPanel()}</div>
       ${line&&S.list==="strip"?"":`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" id="tab-${theme}-${k}" aria-controls="panel-${theme}" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join("")}</div>`}
