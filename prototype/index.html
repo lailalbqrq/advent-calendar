@@ -350,6 +350,35 @@ button.leaf.frozen{cursor:pointer}
 .checks li.later{border-style:dashed}
 .checks li.later>span:nth-child(2){color:var(--mute)}
 .checks li.fresh{animation:fresh 1.6s ease-out}
+.checks li .btn{flex:none}
+/* Steps in the sidebar: the steps box is the card itself. */
+.steps.card{background:var(--card)}
+/* Week view. calendar-header.tsx: range "text-lg font-medium tracking-tight tabular-nums"; previous/next
+   Button tertiary size icon-sm rounded md with a size-4 chevron; "Today" Button sm secondary accent h-8,
+   shown only when the view isn't on today. */
+.wkh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.wkh .wkl{margin:0;font-size:18px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.wkh .nav{display:flex;align-items:center;gap:4px}
+.ib{width:32px;height:32px;display:grid;place-items:center;border:0;border-radius:8px;background:none;color:var(--fg);cursor:pointer}
+.ib:hover{background:var(--soft)}
+.ib:disabled{opacity:.35;cursor:default;background:none}
+.ib svg{width:16px;height:16px}
+.btn.today{height:32px;margin-left:4px;padding:0 12px;border-radius:8px;background:var(--acc);color:var(--acc-fg)}
+/* One row a day, like a week planner: the day, what's behind the door, the action. calendar-day-list.tsx
+   row "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-lg px-2 py-3". */
+.wk{list-style:none;margin:0;padding:0}
+.wk li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:2px solid var(--line)}
+.wk li:first-child{border-top:0}
+.wk .wd{display:grid;justify-items:center;gap:2px;font-variant-numeric:tabular-nums}
+.wk .wd small{font-size:11px;font-weight:500;color:var(--mute);text-transform:uppercase;letter-spacing:.02em}
+.wk .wd b{display:grid;place-items:center;width:28px;height:28px;border-radius:999px;font:700 16px/1 Manrope,Inter,sans-serif}
+.wk li.now .wd b{background:var(--acc);color:var(--acc-fg)}
+.wk li.now .wd small{color:var(--acc-fg)}
+.wk .et.muted{color:var(--mute)}
+.wk .lock{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.wk .lock .i{width:16px;height:16px}
+.panel.wkp{height:auto;overflow:visible;margin-right:0;padding-right:0}
+
 /* Counter A: the door strip. Counter B: the big countdown. */
 .counter{display:grid;gap:12px}
 .counter.center{text-align:center}
@@ -404,6 +433,8 @@ button.leaf.frozen{cursor:pointer}
 <symbol id="IconPeopleAdd" viewBox="0 0 24 24" fill="none"><path d="M15.5 6.5C15.5 8.433 13.933 10 12 10C10.067 10 8.5 8.433 8.5 6.5C8.5 4.567 10.067 3 12 3C13.933 3 15.5 4.567 15.5 6.5Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M14.0011 13.2499C13.3739 13.0868 12.7051 13 12.0011 13C8.60997 13 6.03711 15.0143 4.9836 17.8629C4.5748 18.9682 5.51944 20 6.69796 20H11.0011" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M18 15V18M18 18V21M18 18H15M18 18H21" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="IconBook" viewBox="0 0 24 24" fill="none"><path d="M9 6C8.44772 6 8 6.44772 8 7C8 7.55228 8.44772 8 9 8V6ZM15 8C15.5523 8 16 7.55228 16 7C16 6.44772 15.5523 6 15 6V8ZM9 10C8.44772 10 8 10.4477 8 11C8 11.5523 8.44772 12 9 12V10ZM12 12C12.5523 12 13 11.5523 13 11C13 10.4477 12.5523 10 12 10V12ZM7 4H17V2H7V4ZM18 5V19H20V5H18ZM17 20H7V22H17V20ZM6 19V5H4V19H6ZM7 20C6.44771 20 6 19.5523 6 19H4C4 20.6569 5.34315 22 7 22V20ZM18 19C18 19.5523 17.5523 20 17 20V22C18.6569 22 20 20.6569 20 19H18ZM17 4C17.5523 4 18 4.44772 18 5H20C20 3.34315 18.6569 2 17 2V4ZM7 2C5.34315 2 4 3.34315 4 5H6C6 4.44772 6.44772 4 7 4V2ZM18 12V15H20V12H18ZM17 16H7V18H17V16ZM7 22H10V20H7V22ZM7 16C5.34315 16 4 17.3431 4 19H6C6 18.4477 6.44772 18 7 18V16ZM18 15C18 15.5523 17.5523 16 17 16V18C18.6569 18 20 16.6569 20 15H18ZM9 8H15V6H9V8ZM9 12H12V10H9V12Z" fill="currentColor"/></symbol>
 <symbol id="IconHatSparkle" viewBox="0 0 24 24" fill="none"><path d="M18 13V18.6611C18 19.4634 17.5229 20.2 16.7497 20.4143C15.4214 20.7824 13.7785 21 12 21C10.2215 21 8.57864 20.7824 7.25031 20.4143C6.47712 20.2 6 19.4634 6 18.6611V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 11C20 12.1046 16.4183 13 12 13C7.58172 13 4 12.1046 4 11C4 9.89543 7.58172 9 12 9C16.4183 9 20 9.89543 20 11Z" stroke="currentColor" stroke-width="2"/><path d="M13.5528 1.89454C13.7371 1.52602 14.2631 1.52605 14.4474 1.89454L14.9259 2.85065C14.9743 2.94741 15.0528 3.02591 15.1496 3.07429L16.1057 3.55283C16.4742 3.7371 16.4742 4.26313 16.1057 4.4474L15.1496 4.92594C15.0528 4.97433 14.9743 5.05282 14.9259 5.14959L14.4474 6.10569C14.2631 6.47423 13.7371 6.47423 13.5528 6.10569L13.0743 5.14959C13.0259 5.05282 12.9474 4.97433 12.8506 4.92594L11.8945 4.4474C11.5261 4.26311 11.526 3.73709 11.8945 3.55283L12.8506 3.07429C12.9474 3.02591 13.0259 2.94741 13.0743 2.85065L13.5528 1.89454Z" fill="currentColor"/><path d="M9.35797 3.21497C9.21044 2.92058 8.78961 2.92048 8.64217 3.21497L8.22617 4.04695C8.18747 4.12436 8.12488 4.18695 8.04747 4.22565L7.21546 4.64165C6.92096 4.78908 6.92107 5.2099 7.21546 5.35743L8.04747 5.77342L8.10313 5.80662C8.15513 5.84416 8.19716 5.89422 8.22617 5.95212L8.40292 6.30659L8.64217 6.7841C8.78041 7.06056 9.15955 7.07791 9.3277 6.83586L9.35797 6.7841L9.77397 5.95212C9.81266 5.87482 9.87537 5.8121 9.95268 5.77342L10.3072 5.59569L10.7847 5.35743C11.0795 5.21001 11.0795 4.78904 10.7847 4.64165L9.95268 4.22565C9.89478 4.19665 9.84472 4.15461 9.80718 4.10261L9.77397 4.04695L9.35797 3.21497Z" fill="currentColor"/></symbol>
+<symbol id="IconChevronLeftMedium" viewBox="0 0 24 24" fill="none"><path d="M14.5 18L8.5 12L14.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="IconChevronRightMedium" viewBox="0 0 24 24" fill="none"><path d="M9.5 18L15.5 12L9.5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="IconClock" viewBox="0 0 24 24" fill="none"><path d="M12 8V12L14.5 14.5M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="IconArrowRight" viewBox="0 0 24 24" fill="none"><path d="M14 6L20 12L14 18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M19 12H4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 <symbol id="IconHammer" viewBox="0 0 24 24" fill="none"><path d="M6.70694 14.7929C6.31641 15.1834 5.68325 15.1834 5.29272 14.7929L2.45696 11.9571C2.06643 11.5666 2.06643 10.9334 2.45696 10.5429L9.70694 3.29289C9.89447 3.10536 10.1488 3 10.414 3L14.0857 3C14.3509 3 14.6052 3.10536 14.7928 3.29289L15.7927 4.29286C16.1832 4.68338 16.1832 5.31655 15.7927 5.70707L6.70694 14.7929Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M9.5 12.5L16.3358 19.3358C17.1168 20.1168 18.3832 20.1168 19.1642 19.3358L19.3358 19.1642C20.1168 18.3832 20.1168 17.1168 19.3358 16.3358L12.5 9.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -416,7 +447,7 @@ button.leaf.frozen{cursor:pointer}
 
 <div class="proto" role="toolbar" aria-label="Prototype controls">
   <span class="tag">Prototype</span>
-  <div class="grp"><b>Mockup</b><div class="seg" data-k="mock"><button data-v="built">Built</button><button data-v="strip">Strip</button><button data-v="countdown">Countdown</button><button data-v="both">Both</button></div></div>
+  <div class="grp"><b>Mockup</b><div class="seg" data-k="view"><button data-v="built">Built</button><button data-v="above">Steps above</button><button data-v="side">Steps in sidebar</button></div></div>
   <div class="grp"><b>Theme</b><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="both">Side by side</button></div></div>
   <div class="grp"><b>Device</b><div class="seg" data-k="device"><button data-v="laptop">Laptop</button><button data-v="phone">Phone</button></div></div>
   <div class="grp"><b>Plan</b><div class="seg" data-k="plan"><button data-v="free">Free</button><button data-v="lite">Lite</button><button data-v="pro">Pro</button></div></div>
@@ -509,7 +540,7 @@ const iconOf=(g)=>g.i||ICON[g.t];
 const MISS_ORDER=[4,9,12,7,13,2];
 const WIN=20,LAST=25;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const S={mock:"built",theme:"light",device:"laptop",plan:"free",day:16,missed:2,opened:false,drifts:[],acted:{},showAll:false,tab:"upcoming",showAllUp:false,rescued:{},fresh:0,busy:false};
+const S={mock:"built",view:"built",layout:"above",wk:null,theme:"light",device:"laptop",plan:"free",day:16,missed:2,opened:false,drifts:[],acted:{},showAll:false,tab:"upcoming",showAllUp:false,rescued:{},fresh:0,busy:false};
 
 const ic=(n,cls="i")=>`<svg class="${cls}" aria-hidden="true"><use href="#${n}"/></svg>`;
 // Door 25's gift stays a mystery until that door is opened.
@@ -768,7 +799,7 @@ function calendarCard(){
       <h2 class="row" id="cal-h">${ic("IconCalendarDays","i muted")}December 1–25</h2>
       ${S.mock==="built"&&headTimer()?`<p class="row muted timerline" role="timer">${ic("IconClock","i")}<span data-head>${headTimer()}</span></p>`:""}
     </div>
-    ${S.mock==="built"?`<div class="banner">${ic(icon)}<p>${text}</p>${st==="today"?`<button class="btn primary" type="button" data-open="${S.day}">Open door ${S.day}</button>`:""}</div>`:nextSteps()}
+    ${S.mock==="built"?`<div class="banner">${ic(icon)}<p>${text}</p>${st==="today"?`<button class="btn primary" type="button" data-open="${S.day}">Open door ${S.day}</button>`:""}</div>`:S.layout==="side"?"":nextSteps()}
     <div class="gridwrap">${snowfall()}
       <ol class="doors" role="list">${doors}</ol>
     </div>
@@ -781,22 +812,22 @@ const weekday=(d)=>new Date(Date.UTC(2026,11,d)).toLocaleDateString("en-GB",{wee
 // What today's gift asks the student to do. Energy, freezes and XP passes just start, and looks,
 // outfits and the loading screen go on by themselves; only a choice the student must make is a step.
 function giftStep(g){
-  if(g.t==="key")return {todo:"Pick something to unlock with your key",btn:"Choose what to unlock",done:"Key used"};
-  if(g.t==="friend"){const n=g.g.replace("Gift a friend ","");return {todo:`Send ${n} to a friend`,btn:"Choose a friend",done:`${n} sent`}}
-  if(g.t==="look"&&g.i==="IconApps")return {todo:"Switch to the Christmas app icon",btn:"Switch icon",done:"Christmas app icon is on"};
+  if(g.t==="key")return {todo:"Pick something to unlock with your key",btn:"Choose what to unlock",row:"Unlock",done:"Key used"};
+  if(g.t==="friend"){const n=g.g.replace("Gift a friend ","");return {todo:`Send ${n} to a friend`,btn:"Choose a friend",row:"Send",done:`${n} sent`}}
+  if(g.t==="look"&&g.i==="IconApps")return {todo:"Switch to the Christmas app icon",btn:"Switch icon",row:"Use",done:"Christmas app icon is on"};
   return null;
 }
 const onNow=(g)=>g.t==="xp"?`${g.g.split(",")[0]} is on: ${g.g.split(", ")[1]} left`:g.t==="look"?`${g.g} is on`:g.t==="outfit"||g.t==="jojo"?"Your study pet is wearing its new outfit":added(g);
 // Mockup A + B: one card, one button for the next thing to do, and today's list under it.
-function nextSteps(){
+function nextSteps(card){
   const d=S.day,st=status(d),g=giftFor(d),opened=st==="claimed";
   const early=MISS_ORDER.filter(x=>x<d).slice(0,S.missed);
   const items=[];
-  items.push({done:opened,text:opened?`Door ${d} opened`:`Open door ${d}`,act:`data-open="${d}"`,btn:`Open door ${d}`,head:`Door ${d} is ready`,icon:"IconGift1"});
-  early.forEach(x=>{const done=!!S.rescued[x];items.push({done,text:done?`Door ${x} opened`:`Open door ${x} from ${weekday(x)}`,act:`data-open="${x}"`,btn:`Open door ${x}`,head:`Door ${x} from ${weekday(x)} is still closed`,icon:"IconCalendarDays"})});
+  items.push({done:opened,text:opened?`Door ${d} opened`:`Open door ${d}`,act:`data-open="${d}"`,btn:`Open door ${d}`,row:"Open",head:`Door ${d} is ready`,icon:"IconGift1"});
+  early.forEach(x=>{const done=!!S.rescued[x];items.push({done,text:done?`Door ${x} opened`:`Open door ${x} from ${weekday(x)}`,act:`data-open="${x}"`,btn:`Open door ${x}`,row:"Open",head:`Door ${x} from ${weekday(x)} is still closed`,icon:"IconCalendarDays"})});
   const step=giftStep(g);
   if(!opened)items.push({later:1,text:`Today's gift, behind door ${d}`});
-  else if(step){const done=!!S.acted[d];items.push({done,text:done?step.done:step.todo,act:`data-act="${d}"`,btn:step.btn,head:step.todo,icon:iconOf(g),gift:g})}
+  else if(step){const done=!!S.acted[d];items.push({done,text:done?step.done:step.todo,act:`data-act="${d}"`,btn:step.btn,row:step.row,head:step.todo,icon:iconOf(g),gift:g})}
   else items.push({done:1,text:onNow(d===LAST?REVEAL:g),gift:d===LAST?REVEAL:g,auto:1});
   const steps=items.filter(i=>!i.later),left=steps.filter(i=>!i.done),next=left[0];
   const head=next?next.head:d===LAST?"That's every door. Merry Christmas!":"All done for today";
@@ -804,12 +835,14 @@ function nextSteps(){
   const li=items.map(i=>{
     const tick=i.later?ic("IconLock",""):i.done?ic("IconCheckmark1",""):"";
     const gi=i.gift?ic(iconOf(i.gift),"i ic-"+i.gift.t):"";
-    return `<li class="${i.done?"done":""}${i.later?" later":""}${i.auto&&S.fresh===d?" fresh":""}"><span class="tick">${tick}</span><span>${i.text}</span>${gi}</li>`}).join("");
-  return `<div class="steps">
+    // Every task has its own button (plan-task-list.tsx prominent row: Button secondary size sm rounded full).
+    const b=!i.done&&!i.later&&i.act?`<button class="btn ${i===next?"primary":"secondary"} pill" type="button" ${i.act}>${i.row}</button>`:"";
+    return `<li class="${i.done?"done":""}${i.later?" later":""}${i.auto&&S.fresh===d?" fresh":""}"><span class="tick">${tick}</span><span>${i.text}</span>${gi}${b}</li>`}).join("");
+  return `<${card?'section class="steps card" aria-label="Next steps"':'div class="steps"'}>
     <div class="sh">${ic(next?next.icon:"IconCircleCheck","hi")}<p>${head}</p><span class="cnt">${steps.length-left.length} of ${steps.length} done</span></div>
     ${next?`<button class="btn primary wide" type="button" ${next.act}>${next.btn}</button>`:sub}
     <ul class="checks">${li}</ul>
-  </div>`;
+  </${card?"section":"div"}>`;
 }
 const pad2=(v)=>String(v).padStart(2,"0");
 function digitsHTML(){
@@ -901,6 +934,31 @@ function doorsPanel(){
   return `<div class="cal">${days}</div>`;
 }
 
+// Upcoming as a week, Monday to Sunday, paging back to past weeks and on to later ones.
+// December 1 2026 is a Tuesday, so the weeks are Dec 1–6, 7–13, 14–20 and 21–25.
+const WEEKS=[[1,6],[7,13],[14,20],[21,25]];
+const weekOf=(d)=>WEEKS.findIndex(([a,b])=>d>=a&&d<=b);
+const wkNow=()=>S.wk??weekOf(S.day);
+function weekPanel(){
+  const w=wkNow(),[a,b]=WEEKS[w],here=w===weekOf(S.day);
+  const short=(d)=>new Date(Date.UTC(2026,11,d)).toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"});
+  const rows=[];
+  for(let d=a;d<=b;d++){
+    const st=status(d),g=shown(d);
+    let mid,right="";
+    if(st==="claimed")mid=`<span class="et">${ic(iconOf(g),"i ic-"+g.t)}<span class="tx">${g.g}</span></span>`;
+    else if(st==="today"||st==="missed"){mid=`<span class="et muted">${ic("IconGift1","i")}<span class="tx">${st==="today"?"Ready to open":"Not opened yet"}</span></span>`;right=`<button class="btn ${st==="today"?"primary":"secondary"} pill" type="button" data-open="${d}">Open</button>`}
+    else mid=`<span class="lock">${ic("IconLock","i")}<span>${d===S.day+1?`Opens in <span data-opens>${span()}</span>`:"Locked"}</span></span>`;
+    rows.push(`<li class="${d===S.day?"now":""}" data-row="${d}"><span class="wd"><small>${short(d)}</small><b>${d}</b></span>${mid}${right}</li>`);
+  }
+  return `<div class="wkh"><p class="wkl" aria-live="polite">December ${a} – ${b}</p><div class="nav">
+      <button class="ib" type="button" data-wk="-1" aria-label="Previous week" ${w===0?"disabled":""}>${ic("IconChevronLeftMedium","")}</button>
+      <button class="ib" type="button" data-wk="1" aria-label="Next week" ${w===WEEKS.length-1?"disabled":""}>${ic("IconChevronRightMedium","")}</button>
+      ${here?"":`<button class="btn today" type="button" data-wk="0">Today</button>`}
+    </div></div>
+    <ul class="wk">${rows.join("")}</ul>`;
+}
+
 function prizePanel(){
   const c=claimed().length;
   // components/ui/ProgressCircle.tsx: r 8.25 in a 24 viewBox, stroke 3.5, track "text-foreground/10",
@@ -984,23 +1042,26 @@ const GLOBE_SCENE=`<svg class="scene" viewBox="0 0 360 200" preserveAspectRatio=
 function sideCard(theme){
   const list=claimed();
   const tabs=[["upcoming","Upcoming"],["gifts",`Your gifts <span class="count">${list.length}</span>`]];
-  const panel=S.tab==="gifts"?giftsPanel(list):doorsPanel();
+  const week=S.mock!=="built"&&S.tab==="upcoming";
+  const panel=S.tab==="gifts"?giftsPanel(list):week?weekPanel():doorsPanel();
   const flakes=reduce?"":Array.from({length:14},(_,i)=>`<span class="flake" style="left:${(i*7.3+3)%100}%;animation-duration:${5+(i%5)}s;animation-delay:-${((T()+i*1.37)%(5+(i%5))).toFixed(2)}s;transform:scale(${.6+(i%3)*.25})"></span>`).join("");
   return `<section class="card" aria-label="Your advent">
     <div class="prize-art" aria-hidden="true">${GLOBE_SCENE}${flakes}</div>
     <div class="pad">
       <div class="prize">${S.mock==="built"?prizePanel():counterPanel()}</div>
       <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" id="tab-${theme}-${k}" aria-controls="panel-${theme}" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join("")}</div>
-      <div class="panel" data-tab="${S.tab}" tabindex="0" role="tabpanel" id="panel-${theme}" aria-labelledby="tab-${theme}-${S.tab}">${panel}</div>
+      <div class="panel${week?" wkp":""}" data-tab="${S.tab}" tabindex="0" role="tabpanel" id="panel-${theme}" aria-labelledby="tab-${theme}-${S.tab}">${panel}</div>
     </div>
   </section>`;
 }
 
 function appHTML(theme){
-  return `<div class="app ${theme}"><h1>Advent calendar</h1><div class="layout"><div class="col">${calendarCard()}</div><div class="col">${sideCard(theme)}</div></div></div>`;
+  return `<div class="app ${theme}"><h1>Advent calendar</h1><div class="layout"><div class="col">${calendarCard()}</div><div class="col">${S.mock!=="built"&&S.layout==="side"?nextSteps(true):""}${sideCard(theme)}</div></div></div>`;
 }
 
 function render(){
+  // The mockups: steps above the doors or in the sidebar, both with the countdown and door strip.
+  if(S.view==="built")S.mock="built";else{if(S.mock==="built")S.mock="both";S.layout=S.view}
   const themes=S.theme==="both"?["light","dark"]:[S.theme];
   const stage=document.getElementById("stage");
   const kept={};stage.querySelectorAll(".frame").forEach(fr=>{const p=fr.querySelector(".panel");if(p)kept[fr.dataset.theme]=[p.dataset.tab,p.scrollTop]});
@@ -1252,11 +1313,13 @@ document.addEventListener("click",e=>{
   if(box){const li=box.closest(".door");walkTo(li.closest(".frame").dataset.theme,Number(li.dataset.day));return}
   const act=e.target.closest("[data-act]");
   if(act){S.acted[act.dataset.act]=true;render();return}
+  const wk=e.target.closest("[data-wk]");
+  if(wk){const v=Number(wk.dataset.wk);S.wk=v?Math.min(Math.max(wkNow()+v,0),WEEKS.length-1):null;render();return}
   const tab=e.target.closest("[data-tab]");
   if(tab){S.tab=tab.dataset.tab;render();return}
   if(e.target.id==="replay"){S.opened=false;S.fresh=0;S.drifts=[];S.acted={};S.rescued={};Object.keys(bubbles).forEach(hideSay);render()}
 });
-document.getElementById("day").addEventListener("input",e=>{Object.keys(bubbles).forEach(hideSay);S.day=Number(e.target.value);S.opened=false;S.fresh=0;S.drifts=[];S.acted={};S.rescued={};render()});
+document.getElementById("day").addEventListener("input",e=>{Object.keys(bubbles).forEach(hideSay);S.day=Number(e.target.value);S.wk=null;S.opened=false;S.fresh=0;S.drifts=[];S.acted={};S.rescued={};render()});
 document.getElementById("missed").addEventListener("change",e=>{S.missed=Number(e.target.value);render()});
 setInterval(()=>{
   document.querySelectorAll("[data-opens]").forEach(t=>t.textContent=span());
@@ -1265,6 +1328,7 @@ setInterval(()=>{
 },1000);
 const q=new URLSearchParams(location.search);
 if(q.get("theme"))S.theme=q.get("theme");if(q.get("device"))S.device=q.get("device");if(q.get("plan"))S.plan=q.get("plan");if(q.get("day"))S.day=Number(q.get("day"));if(q.get("missed"))S.missed=Number(q.get("missed"));if(q.get("mock"))S.mock=q.get("mock");
+S.view=q.get("view")||(S.mock==="built"?"built":q.get("layout")||"above");
 // Bare: just the page, for the explorations' Full page. Its colour scheme matches the theme so the
 // frame around it stays see-through in dark mode.
 if(q.get("bare")){document.body.classList.add("bare");document.documentElement.style.cssText="background:transparent;color-scheme:"+(S.theme==="dark"?"dark":"light")}
