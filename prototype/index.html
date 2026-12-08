@@ -1204,14 +1204,15 @@ function weekTicker(){
     const box=st==="missed"||st==="today"?`<button class="box" type="button" data-open="${d}" aria-label="Open door ${d}">${ic(icon,"")}</button>`:`<span class="box">${ic(icon,"")}</span>`;
     return `<div class="${cls}" role="listitem" aria-label="December ${d}, ${lab}"><span class="dw">${dw}</span>${box}<b>${d}</b></div>`}).join("")}</div>`;
 }
-// Optimized, under the globe: this week's doors, then one line for the door that matters now,
+// Optimized, under the globe: one line for the door that matters now, then this week's doors.
+//
 // with its action on the right: Open (or the gift's verb) while something's waiting, else the timer.
 function optTop(){
   nextSteps();const n=nextSteps.n;let row;
   if(n){const dn=Number(n.head.replace(/\D/g,""));row=`<div class="drow">${ic(n.icon,"hi")}<p>${n.head}${RIDDLES[dn-1]?`<q class="clue">${RIDDLES[dn-1]}</q>`:""}</p><button class="btn primary" type="button" ${n.act}>${n.btn}</button></div>`}
   else if(S.day<LAST)row=`<div class="drow">${ic("IconGift1","hi")}<p>Door ${S.day+1}<q class="clue">${RIDDLES[S.day]}</q></p><div class="btn timer" role="timer" aria-label="Door ${S.day+1} opens in">${ic("IconClock","")}<b data-clock>${clock()}</b></div></div>`;
   else row=`<div class="drow">${ic("IconCircleCheck","hi")}<p>${RIDDLES[LAST]}</p></div>`;
-  return `<div class="counter">${weekTicker()}${row}</div>`;
+  return `<div class="counter">${row}${weekTicker()}</div>`;
 }
 const clock=()=>{const s=Math.max(0,Math.floor((nextMidnight()-Date.now())/1000));return `${Math.floor(s/3600)}:${pad2(Math.floor(s/60)%60)}:${pad2(s%60)}`};
 // Today's to-dos head the Upcoming part of the list until they're all done.
