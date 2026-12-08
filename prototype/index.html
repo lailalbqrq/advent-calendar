@@ -513,11 +513,18 @@ button.leaf.frozen{cursor:pointer}
 .phone .digits b{min-width:56px;height:56px;font-size:28px}
 .counter .rule{border-top:2px solid var(--line)}
 /* Jojo says the riddle: a speech bubble that follows him to tomorrow's door. A placeholder for now. */
-.say{position:absolute;left:0;top:0;z-index:55;width:max-content;max-width:240px;padding:10px 12px;border-radius:16px;background:#fff;color:#0a0a0a;border:2px solid #e5e5e5;font:600 14px/1.4 "Jorope Corner",Inter,sans-serif;pointer-events:none;opacity:0;scale:.85;transform-origin:var(--tx,50%) 100%;transition:opacity .25s,scale .25s,translate .35s ease-out}
+/* The guided onboarding's speech bubble (guided-onboarding.tsx): rounded-2xl border-2 bg-card px-4 py-3,
+   font-medium text-lg leading-snug, the line typed out a character at a time, a square tail turned 45deg. */
+.say{position:absolute;left:0;top:0;z-index:55;width:max-content;max-width:min(448px,calc(100vw - 32px));padding:12px 16px;border-radius:16px;background:#fff;color:#0a0a0a;border:2px solid #e5e5e5;font:500 18px/1.375 Inter,sans-serif;text-wrap:pretty;pointer-events:none;opacity:0;scale:.85;transform-origin:var(--tx,50%) 100%;transition:opacity .25s,scale .25s,translate .35s ease-out}
 .say.dark{background:#141414;color:#fafafa;border-color:#262626}
 .say.show{opacity:1;scale:1}
 .say.snap{transition:opacity .25s,scale .25s}
-.say::after{content:"";position:absolute;left:var(--tx,50%);bottom:-8px;width:12px;height:12px;background:inherit;border:solid #e5e5e5;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
+.say .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.say .w{display:inline-block;white-space:pre}
+.say .ch{opacity:0;animation:typed .03s linear forwards}
+@keyframes typed{to{opacity:1}}
+@media (prefers-reduced-motion: reduce){.say .ch{opacity:1;animation:none}}
+.say::after{content:"";position:absolute;left:var(--tx,50%);bottom:-8px;width:14px;height:14px;background:inherit;border:solid #e5e5e5;border-width:0 2px 2px 0;transform:translateX(-50%) rotate(45deg)}
 .say.dark::after{border-color:#262626}
 
 @media (prefers-reduced-motion:reduce){
@@ -978,7 +985,10 @@ function say(theme,text,ms){
   const j=jojos[theme];if(!j)return;
   let b=bubbles[theme];
   if(!b){b=document.createElement("div");b.className="say";b.setAttribute("role","status");document.body.append(b);bubbles[theme]={el:b}}
-  b=bubbles[theme];b.el.textContent=text;b.el.classList.toggle("dark",theme==="dark");
+  b=bubbles[theme];
+  // Typed out like onboarding: 16ms a character after a 0.2s beat, words kept whole.
+  let k=0;const esc=(c)=>c==="&"?"&amp;":c==="<"?"&lt;":c;
+  b.el.innerHTML=`<span class="sr">${text.replace(/[&<]/g,esc)}</span><span aria-hidden="true">${text.split(/(?<= )/).map(w=>`<span class="w">${[...w].map(c=>`<span class="ch" style="animation-delay:${(0.2+(k++)*0.016).toFixed(3)}s">${esc(c)}</span>`).join("")}</span>`).join("")}</span>`;b.el.classList.toggle("dark",theme==="dark");
   const id=(b.id||0)+1;b.id=id;
   const place=()=>{
     if(b.id!==id)return;
