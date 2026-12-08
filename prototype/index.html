@@ -433,6 +433,20 @@ button.leaf.frozen{cursor:pointer}
 .wk .checks li{display:flex;grid-template-columns:none;position:static;min-height:48px;padding:8px 8px 8px 12px;border:2px solid var(--line);border-radius:12px}
 .wk .checks li::before{content:none}
 /* Mini countdown: the riddle, then the time in one line. */
+.tick7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+/* One week of doors: two days back, today, four ahead (the explorations' Upcoming tiles). */
+.tl{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-width:0}
+.tl .dw{font-size:11px;color:var(--mute)}
+.tl .box{width:100%;max-width:48px;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;border:2px solid var(--line);background:none;color:var(--mute);padding:0;font:inherit}
+.tl .box svg{width:20px;height:20px}
+.tl button.box{cursor:pointer}
+.tl.on .box{background:var(--acc);border-color:var(--run);color:var(--acc-fg)}
+.tl.today .box{border-color:var(--run);color:var(--run)}
+.tl.today.on .box{color:var(--acc-fg)}
+.tl.today .dw{color:var(--acc-fg);font-weight:600}
+.tl.wait .box{border-style:dashed;border-color:var(--mute);color:var(--fg)}
+.tl.off .box svg{opacity:.5}
+.tl b{font-weight:600;font-variant-numeric:tabular-nums}
 .mini{display:grid;justify-items:center;gap:4px;text-align:center}
 .mini .mt{margin:0;color:var(--mute);font-size:14px}
 .mini .mt b{color:var(--fg);font:800 20px/1 "Jorope Full",Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums;margin-left:4px}
@@ -883,7 +897,7 @@ function nextSteps(mode){
   nextSteps.next=!!next;nextSteps.li=li;
   const tag=mode==="card"?'section class="steps card" aria-label="Next steps"':mode==="flat"?'section class="steps flat" aria-label="Next steps"':'div class="steps"';
   return `<${tag}>
-    <div class="sh">${ic(next?next.icon:"IconCircleCheck","hi")}<p>${head}</p><span class="cnt">${steps.length-left.length} of ${steps.length} done</span></div>
+    <div class="sh">${ic(next?next.icon:"IconCircleCheck","hi")}<p>${head}</p></div>
     ${next?`<button class="btn primary wide" type="button" ${next.act}>${next.btn}</button>`:sub}
     <ul class="checks">${li}</ul>
   </${mode?"section":"div"}>`;
@@ -1133,11 +1147,24 @@ const GLOBE_SCENE=`<svg class="scene" viewBox="0 0 360 200" preserveAspectRatio=
 
 // One card beside the doors: the mystery gift and how close you are, then Upcoming and Your gifts.
 // Optimized: the to-dos sit under the snow globe until they're done, then the countdown takes their place.
+function weekTicker(){
+  const a=Math.min(Math.max(1,S.day-2),LAST-6);
+  return `<div class="tick7" role="list" aria-label="This week">${Array.from({length:7},(_,i)=>a+i).map(d=>{
+    const st=status(d),g=shown(d),outfit=d%5===0&&d<LAST;let cls="tl",icon="IconGift1",lab;
+    if(st==="claimed"){cls+=" on";icon=iconOf(g);lab=g.g}
+    else if(st==="missed"){cls+=" wait";lab="not opened yet"}
+    else if(st==="today"){lab="today, ready to open"}
+    else{cls+=" off";if(outfit)icon="IconPets";lab=outfit?"a study pet outfit":"coming up"}
+    if(d===S.day)cls+=" today";
+    const dw=d===S.day?"Today":new Date(Date.UTC(2026,11,d)).toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"});
+    const box=st==="missed"||st==="today"?`<button class="box" type="button" data-open="${d}" aria-label="Open door ${d}">${ic(icon,"")}</button>`:`<span class="box">${ic(icon,"")}</span>`;
+    return `<div class="${cls}" role="listitem" aria-label="December ${d}, ${lab}"><span class="dw">${dw}</span>${box}<b>${d}</b></div>`}).join("")}</div>`;
+}
 function optTop(){
   const html=nextSteps("flat"),terms=`<p class="muted small" style="margin:0">Open all ${LAST} doors to win the mystery prize.</p>`;
-  if(nextSteps.next)return `<div class="counter">${html.replace(/<ul class="checks">[\s\S]*?<\/ul>/,"")}${terms}</div>`;
-  if(S.day>=LAST)return `<div class="counter center"><div class="mini"><p class="rl"><q>${RIDDLES[LAST]}</q></p></div>${terms}</div>`;
-  return `<div class="counter center"><div class="mini"><p class="rl">Door ${S.day+1}<q>${RIDDLES[S.day]}</q></p><p class="mt">opens in<b data-clock>${clock()}</b></p></div>${terms}</div>`;
+  if(nextSteps.next)return `<div class="counter">${html.replace(/<ul class="checks">[\s\S]*?<\/ul>/,"")}${weekTicker()}${terms}</div>`;
+  if(S.day>=LAST)return `<div class="counter center"><div class="mini"><p class="rl"><q>${RIDDLES[LAST]}</q></p></div>${weekTicker()}${terms}</div>`;
+  return `<div class="counter center"><div class="mini"><p class="rl">Door ${S.day+1}<q>${RIDDLES[S.day]}</q></p><p class="mt">opens in<b data-clock>${clock()}</b></p></div>${weekTicker()}${terms}</div>`;
 }
 const clock=()=>{const s=Math.max(0,Math.floor((nextMidnight()-Date.now())/1000));return `${Math.floor(s/3600)}:${pad2(Math.floor(s/60)%60)}:${pad2(s%60)}`};
 // Today's to-dos head the Upcoming part of the list until they're all done.
@@ -1169,8 +1196,10 @@ function lineTo(p,tab,smooth){
 }
 // The tab follows the list: the top row is before today, so it's a gift.
 function spy(p){
-  const top=[...p.querySelectorAll("[data-row]")].find(r=>r.offsetTop+r.offsetHeight/2>p.scrollTop);
-  const tab=top&&Number(top.dataset.row)<S.day?"gifts":"upcoming";S.tab=tab;
+  // Upcoming once today (or its to-dos) reaches the top half-row, or the list is at its end.
+  const t=p.querySelector(".todo")||p.querySelector(`[data-row="${S.day}"]`);
+  const end=p.scrollTop+p.clientHeight>=p.scrollHeight-2;
+  const tab=!t||end||t.offsetTop<=p.scrollTop+t.offsetHeight/2?"upcoming":"gifts";S.tab=tab;
   p.closest(".pad").querySelectorAll("[data-tab]").forEach(b=>{if(b.getAttribute("role")==="tab")b.setAttribute("aria-selected",String(b.dataset.tab===tab))});
 }
 function render(){
