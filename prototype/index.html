@@ -428,6 +428,16 @@ button.leaf.frozen{cursor:pointer}
 /* Optimized: gifts and upcoming are one list, three days tall. Scrolling up is the past. */
 .panel.tlp{position:relative;margin-right:0;padding-right:0;scroll-snap-type:y proximity}
 .panel.tlp .wk li{scroll-snap-align:start}
+.wk li.todo{display:block;min-height:0;padding:8px 0;border-top:0}
+/* The checklist keeps its own rows inside the list. */
+.wk .checks li{display:flex;grid-template-columns:none;position:static;min-height:48px;padding:8px 8px 8px 12px;border:2px solid var(--line);border-radius:12px}
+.wk .checks li::before{content:none}
+/* Mini countdown: the riddle, then the time in one line. */
+.mini{display:grid;justify-items:center;gap:4px;text-align:center}
+.mini .mt{margin:0;color:var(--mute);font-size:14px}
+.mini .mt b{color:var(--fg);font:800 20px/1 "Jorope Full",Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums;margin-left:4px}
+.wk.tline li.todo{padding-left:44px}
+.wk.tline li.todo::before{background:var(--line)}
 .panel.wkp{height:auto;overflow:visible;margin-right:0;padding-right:0}
 
 /* Counter A: the door strip. Counter B: the big countdown. */
@@ -870,7 +880,7 @@ function nextSteps(mode){
     // Every task has its own button (plan-task-list.tsx prominent row: Button secondary size sm rounded full).
     const b=!i.done&&!i.later&&i.act?`<button class="btn ${i===next?"primary":"secondary"} pill" type="button" ${i.act}>${i.row}</button>`:"";
     return `<li class="${i.done?"done":""}${i.later?" later":""}${i.auto&&S.fresh===d?" fresh":""}"><span class="tick">${tick}</span><span>${i.text}</span>${gi}${b}</li>`}).join("");
-  nextSteps.next=!!next;
+  nextSteps.next=!!next;nextSteps.li=li;
   const tag=mode==="card"?'section class="steps card" aria-label="Next steps"':mode==="flat"?'section class="steps flat" aria-label="Next steps"':'div class="steps"';
   return `<${tag}>
     <div class="sh">${ic(next?next.icon:"IconCircleCheck","hi")}<p>${head}</p><span class="cnt">${steps.length-left.length} of ${steps.length} done</span></div>
@@ -1009,7 +1019,7 @@ function stripPanel(){
     return `<button class="${cls}" type="button" data-pick="${d}" aria-pressed="${d===pick}" aria-label="December ${d}"><small>${wkShort(d).slice(0,1)}</small><b>${d}</b>${st==="claimed"||st==="missed"?dot:'<i style="visibility:hidden"></i>'}</button>`}).join("");
   const long=new Date(Date.UTC(2026,11,pick)).toLocaleDateString("en-GB",{weekday:"long",timeZone:"UTC"});
   return `<div class="strip" role="group" aria-label="December 1–25">${chips}</div>
-    <p class="pickh">${pick===S.day?"Today":long}, ${pick} December</p><div class="wk"><div class="r">${midHTML(dayParts(pick,true))}${dayParts(pick,true).right}</div></div>`;
+    <p class="pickh">${pick===S.day?"Today":long}, ${pick} December</p>${pick===S.day&&todoItem()?`<ul class="checks">${nextSteps.li}</ul>`:`<div class="wk"><div class="r">${midHTML(dayParts(pick,true))}${dayParts(pick,true).right}</div></div>`}`;
 }
 function dayRow(d,gifts){
   const st=status(d),g=shown(d);
@@ -1024,7 +1034,8 @@ function dayRow(d,gifts){
 function linePanel(){
   const L=S.list;if(L==="strip")return stripPanel();
   const rows=Array.from({length:LAST},(_,i)=>i+1).map(d=>L==="top"?dayRowTop(d):L==="time"?dayRowTime(d):dayRow(d,true));
-  if(L==="time"&&S.day<LAST)rows.splice(S.day,0,`<li class="nowl" aria-label="Now"><span class="nd"></span><span class="nt"><span>Door ${S.day+1} in <span data-opens>${span()}</span></span></span></li>`);
+  rows.splice(S.day-1,0,todoItem());
+  if(L==="time"&&S.day<LAST)rows.splice(S.day+1,0,`<li class="nowl" aria-label="Now"><span class="nd"></span><span class="nt"><span>Door ${S.day+1} in <span data-opens>${span()}</span></span></span></li>`);
   return `<ul class="wk${L==="top"?" top":""}${L==="time"?" tline":""}">${rows.join("")}</ul>`;
 }
 function weekPanel(){
@@ -1123,9 +1134,14 @@ const GLOBE_SCENE=`<svg class="scene" viewBox="0 0 360 200" preserveAspectRatio=
 // One card beside the doors: the mystery gift and how close you are, then Upcoming and Your gifts.
 // Optimized: the to-dos sit under the snow globe until they're done, then the countdown takes their place.
 function optTop(){
-  const steps=nextSteps("flat");
-  return nextSteps.next?`<div class="counter">${steps}<p class="muted small" style="margin:0">Open all ${LAST} doors to win the mystery prize.</p></div>`:counterPanel();
+  const html=nextSteps("flat"),terms=`<p class="muted small" style="margin:0">Open all ${LAST} doors to win the mystery prize.</p>`;
+  if(nextSteps.next)return `<div class="counter">${html.replace(/<ul class="checks">[\s\S]*?<\/ul>/,"")}${terms}</div>`;
+  if(S.day>=LAST)return `<div class="counter center"><div class="mini"><p class="rl"><q>${RIDDLES[LAST]}</q></p></div>${terms}</div>`;
+  return `<div class="counter center"><div class="mini"><p class="rl">Door ${S.day+1}<q>${RIDDLES[S.day]}</q></p><p class="mt">opens in<b data-clock>${clock()}</b></p></div>${terms}</div>`;
 }
+const clock=()=>{const s=Math.max(0,Math.floor((nextMidnight()-Date.now())/1000));return `${Math.floor(s/3600)}:${pad2(Math.floor(s/60)%60)}:${pad2(s%60)}`};
+// Today's to-dos head the Upcoming part of the list until they're all done.
+function todoItem(){nextSteps();return nextSteps.next?`<li class="todo" aria-label="To do"><ul class="checks">${nextSteps.li}</ul></li>`:""}
 function sideCard(theme){
   const list=claimed();
   const tabs=[["upcoming","Upcoming"],["gifts",`Your gifts <span class="count">${list.length}</span>`]];
@@ -1148,7 +1164,7 @@ function appHTML(theme){
 
 // Upcoming puts today at the top; Your gifts shows the three days before it.
 function lineTo(p,tab,smooth){
-  const row=p.querySelector(`[data-row="${tab==="gifts"?Math.max(1,S.day-3):S.day}"]`);if(!row)return;
+  const row=tab!=="gifts"&&p.querySelector(".todo")||p.querySelector(`[data-row="${tab==="gifts"?Math.max(1,S.day-3):S.day}"]`);if(!row)return;
   p.scrollTo({top:row.offsetTop,behavior:smooth&&!reduce?"smooth":"auto"});
 }
 // The tab follows the list: the top row is before today, so it's a gift.
@@ -1429,6 +1445,7 @@ document.getElementById("missed").addEventListener("change",e=>{S.missed=Number(
 setInterval(()=>{
   document.querySelectorAll("[data-opens]").forEach(t=>t.textContent=span());
   document.querySelectorAll("[data-dig]").forEach(t=>t.innerHTML=digitsHTML());
+  document.querySelectorAll("[data-clock]").forEach(t=>t.textContent=clock());
   document.querySelectorAll("[data-head]").forEach(t=>{t.textContent=headTimer();t.parentElement.classList.toggle("urgent",status(S.day)==="today"&&nextMidnight()-Date.now()<3600e3)});
 },1000);
 const q=new URLSearchParams(location.search);
