@@ -1041,10 +1041,12 @@ const wkNow=()=>S.wk??weekOf(S.day);
 // A locked door's clue is the riddle Jojo says the day before it opens.
 const clue=(d)=>`<q class="clue">${RIDDLES[d-1]}</q>`;
 const soon=()=>`<span class="gs">in <span data-opens>${span()}</span></span>`;
+// Optimized: the door the door row is prompting has its Open button there, not in the list too.
+const inRow=(d)=>S.view==="opt"&&(nextSteps(),nextSteps.n)&&nextSteps.n.act===`data-open="${d}"`;
 function dayParts(d,gifts){
   const st=status(d),g=shown(d),o={st,d};
   if(st==="claimed")Object.assign(o,{icon:iconOf(g),cls:"ic-"+g.t,text:g.g,right:gifts?giftRight(d):""});
-  else if(st==="today"||st==="missed")Object.assign(o,{icon:"IconGift1",cls:"",muted:1,text:st==="today"?"Ready to open":"Not opened yet",right:`<button class="btn ${st==="today"?"primary":"secondary"} pill" type="button" data-open="${d}">Open</button>`});
+  else if(st==="today"||st==="missed")Object.assign(o,{icon:"IconGift1",cls:"",muted:1,text:st==="today"?"Ready to open":"Not opened yet",right:inRow(d)?"":`<button class="btn ${st==="today"?"primary":"secondary"} pill" type="button" data-open="${d}">Open</button>`});
   else Object.assign(o,{icon:"IconLock",cls:"",lock:1,text:clue(d),right:d===S.day+1&&!(S.view==="opt"&&S.list==="time")?soon():""});
   return o;
 }
@@ -1077,7 +1079,7 @@ function dayRow(d,gifts){
   const short=new Date(Date.UTC(2026,11,d)).toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"});
   let mid,right="";
   if(st==="claimed"){mid=`<span class="et">${ic(iconOf(g),"i ic-"+g.t)}<span class="tx">${g.g}</span></span>`;if(gifts)right=giftRight(d)}
-  else if(st==="today"||st==="missed"){mid=`<span class="et muted">${ic("IconGift1","i")}<span class="tx">${st==="today"?"Ready to open":"Not opened yet"}</span></span>`;right=`<button class="btn ${st==="today"?"primary":"secondary"} pill" type="button" data-open="${d}">Open</button>`}
+  else if(st==="today"||st==="missed"){mid=`<span class="et muted">${ic("IconGift1","i")}<span class="tx">${st==="today"?"Ready to open":"Not opened yet"}</span></span>`;right=inRow(d)?"":`<button class="btn ${st==="today"?"primary":"secondary"} pill" type="button" data-open="${d}">Open</button>`}
   else{mid=`<span class="lock">${ic("IconLock","i")}<span>${clue(d)}</span></span>`;if(d===S.day+1)right=soon()}
   return `<li class="${d===S.day?"now":""}" data-row="${d}"><span class="wd" aria-label="December ${d}"><b>${d}</b></span>${mid}${right}</li>`;
 }
@@ -1184,12 +1186,14 @@ const GLOBE_SCENE=`<svg class="scene" viewBox="0 0 360 200" preserveAspectRatio=
 
 // One card beside the doors: the mystery gift and how close you are, then Upcoming and Your gifts.
 // Optimized: the to-dos sit under the snow globe until they're done, then the countdown takes their place.
-// The tiles follow the order to do things in: today's door first; once it's open, any earlier
-// doors still closed; once those are open too, this week's seven days, to place today in the week.
+// Doors to open show one at a time in the door row: today's first, then earlier closed ones.
+// Once nothing is left, this week's seven days appear, to place today in the week.
 function weekTicker(){
-  const open=status(S.day)==="today"?[S.day]:Array.from({length:S.day-1},(_,i)=>i+1).filter(d=>status(d)==="missed");
+  // A door still to open is the door row's job alone, so the tiles wait until nothing is left.
+  const open=Array.from({length:S.day},(_,i)=>i+1).filter(d=>{const st=status(d);return st==="today"||st==="missed"});
+  if(open.length)return "";
   const a=Math.min(Math.max(1,S.day-2),LAST-6);
-  const days=open.length?open.slice(-7):Array.from({length:7},(_,i)=>a+i);
+  const days=Array.from({length:7},(_,i)=>a+i);
   return `<div class="tick7${open.length?` few n${days.length}`:""}" role="list" aria-label="${open.length?(open[0]===S.day?"Today's door":"Earlier doors to open"):"This week"}">${days.map(d=>{
     const st=status(d),g=shown(d),outfit=d%5===0&&d<LAST;let cls="tl",icon="IconGift1",lab;
     if(st==="claimed"){cls+=" on";icon=iconOf(g);lab=g.g}
