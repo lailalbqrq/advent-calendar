@@ -889,7 +889,7 @@ function calendarCard(){
       ${S.mock==="built"&&headTimer()?`<p class="row muted timerline" role="timer">${ic("IconClock","i")}<span data-head>${headTimer()}</span></p>`:""}
     </div>
     ${S.mock==="built"?`<div class="banner">${ic(icon)}<p>${text}</p>${st==="today"?`<button class="btn primary" type="button" data-open="${S.day}">Open door ${S.day}</button>`:""}</div>`:S.layout==="side"?"":nextSteps()}
-    <div class="gridwrap">
+    <div class="gridwrap">${snowfall()}
       <ol class="doors" role="list">${doors}</ol>
     </div>
     <p class="muted small" style="margin:0">Each door opens at midnight UTC on its date and stays open until December 25 ends.</p>
@@ -1223,8 +1223,9 @@ function sideCard(theme){
   const tabs=[["upcoming","Upcoming"],["gifts",`Your gifts <span class="count">${list.length}</span>`]];
   const line=S.view==="opt",week=!line&&S.mock!=="built"&&S.tab==="upcoming";
   const panel=line?linePanel():S.tab==="gifts"?giftsPanel(list):week?weekPanel():doorsPanel();
+  const flakes=reduce?"":Array.from({length:14},(_,i)=>`<span class="flake" style="left:${(i*7.3+3)%100}%;animation-duration:${5+(i%5)}s;animation-delay:-${((T()+i*1.37)%(5+(i%5))).toFixed(2)}s;transform:scale(${.6+(i%3)*.25})"></span>`).join("");
   return `<section class="card" aria-label="Your advent">
-    <div class="prize-art" aria-hidden="true">${GLOBE_SCENE}</div>
+    <div class="prize-art" aria-hidden="true">${GLOBE_SCENE}${flakes}</div>
     <div class="pad">
       <div class="prize">${S.mock==="built"?prizePanel():S.view==="opt"?optTop():counterPanel()}</div>
       ${line&&S.list==="strip"?"":`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" id="tab-${theme}-${k}" aria-controls="panel-${theme}" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join("")}</div>`}
