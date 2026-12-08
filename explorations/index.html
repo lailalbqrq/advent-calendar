@@ -255,7 +255,7 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:600}
   const F={view:"opt",device:"laptop",list:"left"},fr=document.getElementById("fframe");
   const n=new Date(),day=n.getUTCMonth()===11&&n.getUTCDate()<=25?Math.max(5,n.getUTCDate()):8;
   document.getElementById("fday").textContent=`December ${day}`;
-  const src=()=>`../prototype/index.html?bare=1&mock=both&view=${F.view}&list=${F.list}&device=${F.device}&theme=${document.documentElement.dataset.theme||"light"}&day=${day}&missed=1&play=1`;
+  const src=()=>`../prototype/index.html?v=${Date.now()}&bare=1&mock=both&view=${F.view}&list=${F.list}&device=${F.device}&theme=${document.documentElement.dataset.theme||"light"}&day=${day}&missed=1&play=1`;
   const paint=()=>(document.getElementById("flist").hidden=F.view!=="opt",document.querySelectorAll(".fseg")).forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(F[g.dataset.k]===b.dataset.v))));
   const load=()=>{fr.src=src();paint()};
   // The frame grows to the page inside it, so the page scrolls as one.
