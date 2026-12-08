@@ -628,7 +628,7 @@ const iconOf=(g)=>g.i||ICON[g.t];
 const MISS_ORDER=[4,9,12,7,13,2];
 const WIN=20,LAST=25;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const S={mock:"built",view:"built",layout:"above",wk:null,list:"left",pick:null,theme:"light",device:"laptop",plan:"free",day:16,missed:2,opened:false,drifts:[],acted:{},showAll:false,tab:"upcoming",showAllUp:false,rescued:{},fresh:0,busy:false};
+const S={mock:"both",view:"opt",layout:"side",wk:null,list:"left",pick:null,theme:"light",device:"laptop",plan:"free",day:16,missed:2,opened:false,drifts:[],acted:{},showAll:false,tab:"upcoming",showAllUp:false,rescued:{},fresh:0,busy:false};
 
 const ic=(n,cls="i")=>`<svg class="${cls}" aria-hidden="true"><use href="#${n}"/></svg>`;
 // Door 25's gift stays a mystery until that door is opened.
@@ -1529,7 +1529,8 @@ setInterval(()=>{
 const q=new URLSearchParams(location.search);
 if(q.get("theme"))S.theme=q.get("theme");if(q.get("device"))S.device=q.get("device");if(q.get("plan"))S.plan=q.get("plan");if(q.get("day"))S.day=Number(q.get("day"));if(q.get("missed"))S.missed=Number(q.get("missed"));if(q.get("mock"))S.mock=q.get("mock");
 if(q.get("list"))S.list=q.get("list");
-S.view=q.get("view")||(S.mock==="built"?"built":q.get("layout")||"above");
+// The main prototype opens on the new UI (Optimized); Built is still one click away.
+S.view=q.get("view")||(q.get("mock")==="built"?"built":q.get("mock")?(q.get("layout")||"above"):"opt");
 // Bare: just the page, for the explorations' Full page. Its colour scheme matches the theme so the
 // frame around it stays see-through in dark mode.
 if(q.get("bare")){document.body.classList.add("bare");document.documentElement.style.cssText="background:transparent;color-scheme:"+(S.theme==="dark"?"dark":"light")}
