@@ -353,6 +353,7 @@ button.leaf.frozen{cursor:pointer}
 .checks li .btn{flex:none}
 /* Steps in the sidebar: the steps box is the card itself. */
 .steps.card{background:var(--card)}
+.steps.flat{border:0;border-radius:0;padding:0}
 /* Week view. calendar-header.tsx: range "text-lg font-medium tracking-tight tabular-nums"; previous/next
    Button tertiary size icon-sm rounded md with a size-4 chevron; "Today" Button sm secondary accent h-8,
    shown only when the view isn't on today. */
@@ -805,7 +806,7 @@ function giftStep(g){
 }
 const onNow=(g)=>g.t==="xp"?`${g.g.split(",")[0]} is on: ${g.g.split(", ")[1]} left`:g.t==="look"?`${g.g} is on`:g.t==="outfit"||g.t==="jojo"?"Your study pet is wearing its new outfit":added(g);
 // Mockup A + B: one card, one button for the next thing to do, and today's list under it.
-function nextSteps(card){
+function nextSteps(mode){
   const d=S.day,st=status(d),g=giftFor(d),opened=st==="claimed";
   const early=MISS_ORDER.filter(x=>x<d).slice(0,S.missed);
   const items=[];
@@ -824,11 +825,13 @@ function nextSteps(card){
     // Every task has its own button (plan-task-list.tsx prominent row: Button secondary size sm rounded full).
     const b=!i.done&&!i.later&&i.act?`<button class="btn ${i===next?"primary":"secondary"} pill" type="button" ${i.act}>${i.row}</button>`:"";
     return `<li class="${i.done?"done":""}${i.later?" later":""}${i.auto&&S.fresh===d?" fresh":""}"><span class="tick">${tick}</span><span>${i.text}</span>${gi}${b}</li>`}).join("");
-  return `<${card?'section class="steps card" aria-label="Next steps"':'div class="steps"'}>
+  nextSteps.next=!!next;
+  const tag=mode==="card"?'section class="steps card" aria-label="Next steps"':mode==="flat"?'section class="steps flat" aria-label="Next steps"':'div class="steps"';
+  return `<${tag}>
     <div class="sh">${ic(next?next.icon:"IconCircleCheck","hi")}<p>${head}</p><span class="cnt">${steps.length-left.length} of ${steps.length} done</span></div>
     ${next?`<button class="btn primary wide" type="button" ${next.act}>${next.btn}</button>`:sub}
     <ul class="checks">${li}</ul>
-  </${card?"section":"div"}>`;
+  </${mode?"section":"div"}>`;
 }
 const pad2=(v)=>String(v).padStart(2,"0");
 function digitsHTML(){
@@ -1034,6 +1037,11 @@ const GLOBE_SCENE=`<svg class="scene" viewBox="0 0 360 200" preserveAspectRatio=
 </svg>`;
 
 // One card beside the doors: the mystery gift and how close you are, then Upcoming and Your gifts.
+// Optimized: the to-dos sit under the snow globe until they're done, then the countdown takes their place.
+function optTop(){
+  const steps=nextSteps("flat");
+  return nextSteps.next?`<div class="counter">${steps}<p class="muted small" style="margin:0">Open all ${LAST} doors to win the mystery prize.</p></div>`:counterPanel();
+}
 function sideCard(theme){
   const list=claimed();
   const tabs=[["upcoming","Upcoming"],["gifts",`Your gifts <span class="count">${list.length}</span>`]];
@@ -1043,7 +1051,7 @@ function sideCard(theme){
   return `<section class="card" aria-label="Your advent">
     <div class="prize-art" aria-hidden="true">${GLOBE_SCENE}${flakes}</div>
     <div class="pad">
-      <div class="prize">${S.mock==="built"?prizePanel():counterPanel()}</div>
+      <div class="prize">${S.mock==="built"?prizePanel():S.view==="opt"?optTop():counterPanel()}</div>
       <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" id="tab-${theme}-${k}" aria-controls="panel-${theme}" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join("")}</div>
       <div class="panel${week?" wkp":""}${line?" tlp":""}" data-tab="${line?"line":S.tab}" tabindex="0" role="tabpanel" id="panel-${theme}" aria-labelledby="tab-${theme}-${S.tab}">${panel}</div>
     </div>
@@ -1051,7 +1059,7 @@ function sideCard(theme){
 }
 
 function appHTML(theme){
-  return `<div class="app ${theme}"><h1>Advent calendar</h1><div class="layout"><div class="col">${calendarCard()}</div><div class="col">${S.mock!=="built"&&S.layout==="side"?nextSteps(true):""}${sideCard(theme)}</div></div></div>`;
+  return `<div class="app ${theme}"><h1>Advent calendar</h1><div class="layout"><div class="col">${calendarCard()}</div><div class="col">${S.mock!=="built"&&S.layout==="side"&&S.view!=="opt"?nextSteps("card"):""}${sideCard(theme)}</div></div></div>`;
 }
 
 // Upcoming puts today at the top; Your gifts shows the three days before it.
