@@ -912,12 +912,16 @@ function nextSteps(mode){
   const head=next?next.head:d===LAST?"That's every door. Merry Christmas!":"All done for today";
   const sub=next?"":d<LAST?`<p class="muted small" style="margin:0">Door ${d+1} opens in <span data-opens>${span()}</span>.</p>`:"";
   // A finished task leaves the list.
-  const li=items.filter(i=>!i.done).map(i=>{
+  const liOf=(list)=>list.map(i=>{
     const tick=i.later?ic("IconLock",""):i.done?ic("IconCheckmark1",""):"";
     const gi=i.gift?ic(iconOf(i.gift),"i ic-"+i.gift.t):"";
     // Every task has its own button (plan-task-list.tsx prominent row: Button secondary size sm rounded full).
     const b=!i.done&&!i.later&&i.act?`<button class="btn ${i===next?"primary":"secondary"} pill" type="button" ${i.act}>${i.row}</button>`:"";
     return `<li class="${i.done?"done":""}${i.later?" later":""}${i.auto&&S.fresh===d?" fresh":""}"><span class="tick">${tick}</span><span>${i.text}</span>${gi}${b}</li>`}).join("");
+  const li=liOf(items.filter(i=>!i.done));
+  // Optimized: the door row above already has the next task's button, so the list skips it.
+  const rest=items.filter(i=>!i.done&&i!==next);
+  nextSteps.rest=rest.some(i=>!i.later)?liOf(rest):"";
   nextSteps.next=!!next;nextSteps.n=next;nextSteps.li=li;
   const tag=mode==="card"?'section class="steps card" aria-label="Next steps"':mode==="flat"?'section class="steps flat" aria-label="Next steps"':'div class="steps"';
   return `<${tag}>
@@ -1057,7 +1061,7 @@ function stripPanel(){
     return `<button class="${cls}" type="button" data-pick="${d}" aria-pressed="${d===pick}" aria-label="December ${d}"><small>${wkShort(d).slice(0,1)}</small><b>${d}</b>${st==="claimed"||st==="missed"?dot:'<i class="no"></i>'}</button>`}).join("");
   const long=new Date(Date.UTC(2026,11,pick)).toLocaleDateString("en-GB",{weekday:"long",timeZone:"UTC"});
   return `<div class="strip" role="group" aria-label="December 1–25">${chips}</div>
-    <p class="pickh">${pick===S.day?"Today":long}, ${pick} December</p>${pick===S.day&&todoItem()?`<ul class="checks">${nextSteps.li}</ul>`:`<div class="wk"><div class="r">${midHTML(dayParts(pick,true))}${dayParts(pick,true).right}</div></div>`}`;
+    <p class="pickh">${pick===S.day?"Today":long}, ${pick} December</p>${pick===S.day&&todoItem()?`<ul class="checks">${nextSteps.rest}</ul>`:`<div class="wk"><div class="r">${midHTML(dayParts(pick,true))}${dayParts(pick,true).right}</div></div>`}`;
 }
 function dayRow(d,gifts){
   const st=status(d),g=shown(d);
@@ -1195,7 +1199,7 @@ function optTop(){
 }
 const clock=()=>{const s=Math.max(0,Math.floor((nextMidnight()-Date.now())/1000));return `${Math.floor(s/3600)}:${pad2(Math.floor(s/60)%60)}:${pad2(s%60)}`};
 // Today's to-dos head the Upcoming part of the list until they're all done.
-function todoItem(){nextSteps();return nextSteps.next?`<li class="todo" aria-label="To do"><ul class="checks">${nextSteps.li}</ul></li>`:""}
+function todoItem(){nextSteps();return nextSteps.rest?`<li class="todo" aria-label="To do"><ul class="checks">${nextSteps.rest}</ul></li>`:""}
 function sideCard(theme){
   const list=claimed();
   const tabs=[["upcoming","Upcoming"],["gifts",`Your gifts <span class="count">${list.length}</span>`]];
