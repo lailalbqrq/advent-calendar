@@ -38,6 +38,7 @@ svg.i{width:20px;height:20px;flex:none}
 .app{--bg:#fff;--card:#fff;--fg:#0a0a0a;--mute:#666;--line:#e5e5e5;--soft:#f5f5f5;--acc:#e6f0ff;--acc-fg:#1447e6;--run:#2b7fff;--run-fg:#fff;--side:#e3e3e3;
   --c-energy:#7c3aed;--c-reset:#6d28d9;--c-freeze:#0284c7;--c-xp:#15803d;--c-look:#db2777;--c-unlock:#b45309;--c-friend:#0f766e;--c-missed:#dc2626;--c-jojo:#2563eb;--c-outfit:#db2777;--c-key:#b45309;
   background:var(--bg);color:var(--fg);container-type:inline-size;container-name:app;padding:28px 28px 40px}
+.app{--on-run:#fff}
 .app.dark{--bg:#0a0a0a;--card:#141414;--fg:#fafafa;--mute:#a3a3a3;--line:#262626;--soft:#1f1f1f;--acc:#172554;--acc-fg:#8ec5ff;--run:#2b7fff;--side:#2a2a2a;
   --c-energy:#a78bfa;--c-reset:#c4b5fd;--c-freeze:#38bdf8;--c-xp:#4ade80;--c-look:#f472b6;--c-unlock:#fbbf24;--c-friend:#2dd4bf;--c-missed:#f87171;--c-jojo:#60a5fa;--c-outfit:#f472b6;--c-key:#fbbf24}
 .phone .app{padding:20px 14px 32px}
@@ -61,10 +62,11 @@ h2{margin:0;font-size:16px;font-weight:700}
 .ring{width:24px;height:24px;transform:rotate(-90deg)}
 .banner{display:flex;align-items:center;gap:12px;background:var(--acc);color:var(--acc-fg);border-radius:16px;padding:12px;font-weight:500}
 .banner p{margin:0;flex:1}
-.btn{border:0;border-radius:10px;padding:8px 14px;font-weight:600;font-size:13px;cursor:pointer;white-space:nowrap}
+/* components/ui/button.tsx: rounded-lg font-medium, default px-4 py-2; sm px-3 py-1 text-sm. */
+.btn{border:0;border-radius:8px;height:40px;padding:0 16px;font-weight:500;font-size:14px;cursor:pointer;white-space:nowrap}
 .btn.primary{background:var(--acc-fg);color:var(--bg)}
 .app.dark .btn.primary{color:#0a0a0a}
-.btn.secondary{background:var(--soft);color:var(--fg);border:2px solid var(--line);padding:6px 12px}
+.btn.secondary{background:var(--soft);color:var(--fg);border:2px solid var(--line)}
 .gridwrap{container-type:inline-size;position:relative}
 ol.doors{list-style:none;margin:0;padding:0 4px 4px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
 @container (min-width:384px){ol.doors{grid-template-columns:repeat(6,1fr);gap:10px}}
@@ -337,15 +339,15 @@ button.leaf.frozen{cursor:pointer}
 .phone .steps{padding:12px}
 .steps .sh{display:flex;align-items:center;gap:12px}
 .steps .sh .hi{width:24px;height:24px;color:var(--acc-fg);flex:none}
-.steps .sh p{margin:0;flex:1;min-width:0;font:700 17px/1.3 Manrope,Inter,sans-serif}
+.steps .sh p{margin:0;flex:1;min-width:0;font:700 16px/1.3 Manrope,Inter,sans-serif}
 .steps .cnt{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;white-space:nowrap}
-.btn.wide{width:100%;height:40px;font-size:14px}
+.btn.wide{width:100%}
 .checks{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .checks li{display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 8px 8px 12px;border:2px solid var(--line);border-radius:12px;font-size:14px;font-weight:500}
 .checks li>span:nth-child(2){flex:1;min-width:0}
 .checks .tick{width:20px;height:20px;border-radius:999px;border:2px solid var(--line);flex:none;display:grid;place-items:center;color:var(--mute)}
 .checks .tick svg{width:12px;height:12px}
-.checks li.done .tick{background:var(--run);border-color:var(--run);color:#fff}
+.checks li.done .tick{background:var(--run);border-color:var(--run);color:var(--on-run)}
 .checks li.done>span:nth-child(2){color:var(--mute)}
 .checks li.later{border-style:dashed}
 .checks li.later>span:nth-child(2){color:var(--mute)}
@@ -371,7 +373,7 @@ button.leaf.frozen{cursor:pointer}
 .wk li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:56px;padding:8px 0;border-top:2px solid var(--line)}
 .wk li:first-child{border-top:0}
 .wk .wd{display:grid;justify-items:center;gap:2px;font-variant-numeric:tabular-nums}
-.wk .wd small{font-size:11px;font-weight:500;color:var(--mute);text-transform:uppercase;letter-spacing:.02em}
+.wk .wd small{font-size:12px;font-weight:500;color:var(--mute)}
 .wk .wd b{display:grid;place-items:center;width:28px;height:28px;border-radius:999px;font:700 16px/1 Manrope,Inter,sans-serif}
 .wk li.now .wd b{background:var(--acc);color:var(--acc-fg)}
 .wk li.now .wd small{color:var(--acc-fg)}
@@ -387,7 +389,7 @@ button.leaf.frozen{cursor:pointer}
 /* List style: day on top. calendar-list-view.tsx day header: "Today" text-lg font-medium text-destructive,
    otherwise the date tabular-nums and the month text-muted-foreground. */
 .wk.top li{display:block;padding:8px 0}
-.dh2{margin:0;display:flex;gap:6px;font-size:16px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.dh2{margin:0;display:flex;gap:4px;font-size:16px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
 .dh2 .t{color:var(--c-missed)}.dh2 .m{color:var(--mute)}
 .wk .r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:40px}
 /* List style: timeline. A rail with one node a day, like Structured and Tiimo; the red line is "now",
@@ -400,7 +402,7 @@ button.leaf.frozen{cursor:pointer}
 .node svg{width:16px;height:16px}
 .fut .node{border:0;background:none}.fut .node::after{content:"";width:10px;height:10px;border-radius:999px;background:var(--line)}
 .miss .node{border-style:dashed;border-color:var(--mute)}
-.wk.tline li.now .node{background:var(--run);border-color:var(--run);color:#fff}
+.wk.tline li.now .node{background:var(--run);border-color:var(--run);color:var(--on-run)}
 .tc{display:grid;gap:2px;min-width:0}
 .tc small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .wk.tline li.now .tc small{color:var(--acc-fg);font-weight:600}
@@ -414,15 +416,17 @@ button.leaf.frozen{cursor:pointer}
 .strip{position:relative;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -4px 12px;padding:0 4px}
 .strip::-webkit-scrollbar{display:none}
 .dchip{flex:none;width:40px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;border:0;background:none;color:var(--fg);cursor:pointer;font:inherit;scroll-snap-align:start}
-.dchip small{font-size:11px;color:var(--mute)}
+.dchip small{font-size:12px;color:var(--mute)}
 .dchip b{width:32px;height:32px;display:grid;place-items:center;border-radius:999px;border:2px solid transparent;font:600 15px/1 Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums}
 .dchip:hover b{background:var(--soft)}
 .dchip[aria-pressed=true] b{border-color:var(--fg)}
-.dchip.today b{background:var(--run);color:#fff}
+.dchip.today b{background:var(--run);color:var(--on-run)}
 .dchip.today small{color:var(--acc-fg);font-weight:600}
 .dchip.fut b{color:var(--mute)}
-.dchip i{width:6px;height:6px;border-radius:999px}
-.dchip.miss i{border:1.5px solid var(--mute)}
+.dchip i{width:6px;height:6px;border-radius:999px;background:currentColor}
+.dchip i.no{visibility:hidden}
+.m0{margin:0}
+.dchip.miss i{background:none;border:2px solid var(--mute)}
 .pickh{margin:0 0 4px;font-size:16px;font-weight:500;letter-spacing:-.01em}
 .panel.stp{height:auto;overflow:visible;margin-right:0;padding-right:0}
 /* Optimized: gifts and upcoming are one list, three days tall. Scrolling up is the past. */
@@ -439,10 +443,10 @@ button.leaf.frozen{cursor:pointer}
 .wk .checks li{display:flex;grid-template-columns:none;position:static;min-height:48px;padding:8px 8px 8px 12px;border:2px solid var(--line);border-radius:12px}
 .wk .checks li::before{content:none}
 /* Mini countdown: the riddle, then the time in one line. */
-.tick7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.tick7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 /* One week of doors: two days back, today, four ahead (the explorations' Upcoming tiles). */
 .tl{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-width:0}
-.tl .dw{font-size:11px;color:var(--mute)}
+.tl .dw{font-size:12px;color:var(--mute)}
 .tl .box{width:100%;max-width:48px;aspect-ratio:1;border-radius:12px;display:grid;place-items:center;border:2px solid var(--line);background:none;color:var(--mute);padding:0;font:inherit}
 .tl .box svg{width:20px;height:20px}
 .tl button.box{cursor:pointer}
@@ -452,12 +456,19 @@ button.leaf.frozen{cursor:pointer}
 .tl.today .dw{color:var(--acc-fg);font-weight:600}
 .tl.wait .box{border-style:dashed;border-color:var(--mute);color:var(--fg)}
 .tl.off .box svg{opacity:.5}
-.tl b{font-weight:600;font-variant-numeric:tabular-nums}
-.steps .sh .clue{font-size:15px;color:var(--mute);margin-left:4px}
+.tl b{font:600 14px/1 Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.steps .sh .clue{font-size:14px;color:var(--mute);margin-left:4px}
 /* The timer sits where the Open button was, the same size, but it isn't a button. */
-.btn.timer{display:flex;align-items:center;justify-content:center;gap:8px;cursor:default;background:var(--soft);color:var(--fg);border:2px solid var(--line)}
+.btn.timer{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;padding:0 16px;cursor:default;background:var(--soft);color:var(--fg)}
 .btn.timer svg{width:16px;height:16px;opacity:.6}
 .btn.timer b{font:800 16px/1 "Jorope Full",Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.counter{grid-template-columns:minmax(0,1fr)}
+.drow .clue{overflow:hidden;text-overflow:ellipsis}
+.drow{display:flex;align-items:center;gap:12px;min-height:40px}
+.drow .hi{width:24px;height:24px;flex:none;color:var(--acc-fg)}
+.drow p{flex:1;min-width:0;margin:0;display:flex;align-items:baseline;gap:8px;font:700 16px/1.3 Manrope,Inter,sans-serif;white-space:nowrap}
+.drow .clue{min-width:0;font-size:14px;color:var(--mute)}
+.drow .btn{flex:none}
 .mini{display:grid;justify-items:center;gap:4px;text-align:center}
 .mini .mt{margin:0;color:var(--mute);font-size:14px}
 .mini .mt b{color:var(--fg);font:800 20px/1 "Jorope Full",Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums;margin-left:4px}
@@ -864,7 +875,7 @@ function calendarCard(){
   return `<section class="card cal" aria-labelledby="cal-h" style="position:relative">
     <div class="between">
       <h2 class="row" id="cal-h">${ic("IconCalendarDays","i muted")}December 1–25</h2>
-      ${S.view==="opt"?`<p class="muted small" style="margin:0">Open all ${LAST} doors to win the mystery prize.</p>`:""}
+      ${S.view==="opt"?`<p class="muted small m0">Open all ${LAST} doors to win the mystery prize.</p>`:""}
       ${S.mock==="built"&&headTimer()?`<p class="row muted timerline" role="timer">${ic("IconClock","i")}<span data-head>${headTimer()}</span></p>`:""}
     </div>
     ${S.mock==="built"?`<div class="banner">${ic(icon)}<p>${text}</p>${st==="today"?`<button class="btn primary" type="button" data-open="${S.day}">Open door ${S.day}</button>`:""}</div>`:S.layout==="side"?"":nextSteps()}
@@ -907,7 +918,7 @@ function nextSteps(mode){
     // Every task has its own button (plan-task-list.tsx prominent row: Button secondary size sm rounded full).
     const b=!i.done&&!i.later&&i.act?`<button class="btn ${i===next?"primary":"secondary"} pill" type="button" ${i.act}>${i.row}</button>`:"";
     return `<li class="${i.done?"done":""}${i.later?" later":""}${i.auto&&S.fresh===d?" fresh":""}"><span class="tick">${tick}</span><span>${i.text}</span>${gi}${b}</li>`}).join("");
-  nextSteps.next=!!next;nextSteps.li=li;
+  nextSteps.next=!!next;nextSteps.n=next;nextSteps.li=li;
   const tag=mode==="card"?'section class="steps card" aria-label="Next steps"':mode==="flat"?'section class="steps flat" aria-label="Next steps"':'div class="steps"';
   return `<${tag}>
     <div class="sh">${ic(next?next.icon:"IconCircleCheck","hi")}<p>${head}</p></div>
@@ -1042,8 +1053,8 @@ function stripPanel(){
   const chips=Array.from({length:LAST},(_,i)=>i+1).map(d=>{
     const st=status(d),g=shown(d);
     const cls=["dchip",d===S.day?"today":"",st==="locked"||d>S.day?"fut":"",st==="missed"?"miss":""].join(" ").trim();
-    const dot=st==="claimed"?`<i style="background:var(--c-${g.t})"></i>`:st==="missed"?"<i></i>":"<i></i>";
-    return `<button class="${cls}" type="button" data-pick="${d}" aria-pressed="${d===pick}" aria-label="December ${d}"><small>${wkShort(d).slice(0,1)}</small><b>${d}</b>${st==="claimed"||st==="missed"?dot:'<i style="visibility:hidden"></i>'}</button>`}).join("");
+    const dot=st==="claimed"?`<i class="ic-${g.t}"></i>`:"<i></i>";
+    return `<button class="${cls}" type="button" data-pick="${d}" aria-pressed="${d===pick}" aria-label="December ${d}"><small>${wkShort(d).slice(0,1)}</small><b>${d}</b>${st==="claimed"||st==="missed"?dot:'<i class="no"></i>'}</button>`}).join("");
   const long=new Date(Date.UTC(2026,11,pick)).toLocaleDateString("en-GB",{weekday:"long",timeZone:"UTC"});
   return `<div class="strip" role="group" aria-label="December 1–25">${chips}</div>
     <p class="pickh">${pick===S.day?"Today":long}, ${pick} December</p>${pick===S.day&&todoItem()?`<ul class="checks">${nextSteps.li}</ul>`:`<div class="wk"><div class="r">${midHTML(dayParts(pick,true))}${dayParts(pick,true).right}</div></div>`}`;
@@ -1173,11 +1184,14 @@ function weekTicker(){
     const box=st==="missed"||st==="today"?`<button class="box" type="button" data-open="${d}" aria-label="Open door ${d}">${ic(icon,"")}</button>`:`<span class="box">${ic(icon,"")}</span>`;
     return `<div class="${cls}" role="listitem" aria-label="December ${d}, ${lab}"><span class="dw">${dw}</span>${box}<b>${d}</b></div>`}).join("")}</div>`;
 }
+// Optimized, under the globe: this week's doors, then one line for the door that matters now,
+// with its action on the right: Open (or the gift's verb) while something's waiting, else the timer.
 function optTop(){
-  const html=nextSteps("flat"),terms=""; // Optimized: the prize line sits beside "December 1–25".
-  if(nextSteps.next)return `<div class="counter">${html.replace(/<ul class="checks">[\s\S]*?<\/ul>/,"")}${weekTicker()}${terms}</div>`;
-  if(S.day>=LAST)return `<div class="counter center"><div class="mini"><p class="rl"><q>${RIDDLES[LAST]}</q></p></div>${weekTicker()}${terms}</div>`;
-  return `<div class="counter"><section class="steps flat" aria-label="Next door"><div class="sh">${ic("IconGift1","hi")}<p>Door ${S.day+1} <q class="clue">${RIDDLES[S.day]}</q></p></div><div class="btn wide timer" role="timer" aria-label="Opens in">${ic("IconClock","")}<b data-clock>${clock()}</b></div></section>${weekTicker()}${terms}</div>`;
+  nextSteps();const n=nextSteps.n;let row;
+  if(n)row=`<div class="drow">${ic(n.icon,"hi")}<p>${n.head}</p><button class="btn primary" type="button" ${n.act}>${n.btn}</button></div>`;
+  else if(S.day<LAST)row=`<div class="drow">${ic("IconGift1","hi")}<p>Door ${S.day+1}<q class="clue">${RIDDLES[S.day]}</q></p><div class="btn timer" role="timer" aria-label="Door ${S.day+1} opens in">${ic("IconClock","")}<b data-clock>${clock()}</b></div></div>`;
+  else row=`<div class="drow">${ic("IconCircleCheck","hi")}<p>${RIDDLES[LAST]}</p></div>`;
+  return `<div class="counter">${weekTicker()}${row}</div>`;
 }
 const clock=()=>{const s=Math.max(0,Math.floor((nextMidnight()-Date.now())/1000));return `${Math.floor(s/3600)}:${pad2(Math.floor(s/60)%60)}:${pad2(s%60)}`};
 // Today's to-dos head the Upcoming part of the list until they're all done.
