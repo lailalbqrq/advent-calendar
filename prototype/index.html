@@ -460,7 +460,8 @@ button.leaf.frozen{cursor:pointer}
 .tl .box svg{width:20px;height:20px}
 .tl button.box{cursor:pointer}
 .tl.on .box{background:var(--acc);border-color:var(--run);color:var(--acc-fg)}
-.tl.today .box{border-color:var(--run);color:var(--run)}
+/* Today before it's opened: only the outline is blue; the gift stays grey like the days ahead. */
+.tl.today .box{border-color:var(--run);color:var(--mute)}
 .tl.today.on .box{color:var(--acc-fg)}
 .tl.today .dw{color:var(--acc-fg);font-weight:600}
 .tl.wait .box{border-style:dashed;border-color:var(--mute);color:var(--fg)}
