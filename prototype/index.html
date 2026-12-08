@@ -1070,7 +1070,7 @@ function dayRow(d,gifts){
   if(st==="claimed"){mid=`<span class="et">${ic(iconOf(g),"i ic-"+g.t)}<span class="tx">${g.g}</span></span>`;if(gifts)right=giftRight(d)}
   else if(st==="today"||st==="missed"){mid=`<span class="et muted">${ic("IconGift1","i")}<span class="tx">${st==="today"?"Ready to open":"Not opened yet"}</span></span>`;right=`<button class="btn ${st==="today"?"primary":"secondary"} pill" type="button" data-open="${d}">Open</button>`}
   else{mid=`<span class="lock">${ic("IconLock","i")}<span>${clue(d)}</span></span>`;if(d===S.day+1)right=soon()}
-  return `<li class="${d===S.day?"now":""}" data-row="${d}"><span class="wd"><small>${short}</small><b>${d}</b></span>${mid}${right}</li>`;
+  return `<li class="${d===S.day?"now":""}" data-row="${d}"><span class="wd" aria-label="December ${d}"><b>${d}</b></span>${mid}${right}</li>`;
 }
 // Optimized: one list from door 1 to 25. It opens on today; scroll up for your gifts.
 function linePanel(){
