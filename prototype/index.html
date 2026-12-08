@@ -381,6 +381,47 @@ button.leaf.frozen{cursor:pointer}
 .rl{margin:0;display:flex;align-items:baseline;justify-content:center;gap:8px;flex-wrap:wrap;color:var(--mute)}
 /* The riddle is Jojo's voice: Jorope Corner, like his speech bubble. */
 .rl q{color:var(--fg);font:600 18px/1.3 "Jorope Corner",Inter,sans-serif;quotes:"\201C" "\201D"}
+/* List style: day on top. calendar-list-view.tsx day header: "Today" text-lg font-medium text-destructive,
+   otherwise the date tabular-nums and the month text-muted-foreground. */
+.wk.top li{display:block;padding:8px 0}
+.dh2{margin:0;display:flex;gap:6px;font-size:16px;font-weight:500;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.dh2 .t{color:var(--c-missed)}.dh2 .m{color:var(--mute)}
+.wk .r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;min-height:40px}
+/* List style: timeline. A rail with one node a day, like Structured and Tiimo; the red line is "now",
+   like the current-time line in Google Calendar and Outlook. */
+.wk.tline li{position:relative;grid-template-columns:32px minmax(0,1fr) auto;border-top:0;padding:6px 0}
+.wk.tline li::before{content:"";position:absolute;left:15px;top:0;bottom:0;width:2px;background:var(--line)}
+.wk.tline li.fut::before{background:repeating-linear-gradient(var(--line) 0 4px,transparent 4px 8px)}
+.wk.tline li:first-child::before{top:50%}.wk.tline li:last-child::before{bottom:50%}
+.node{position:relative;z-index:1;width:32px;height:32px;border-radius:999px;display:grid;place-items:center;background:var(--card);border:2px solid var(--line)}
+.node svg{width:16px;height:16px}
+.fut .node{border:0;background:none}.fut .node::after{content:"";width:10px;height:10px;border-radius:999px;background:var(--line)}
+.miss .node{border-style:dashed;border-color:var(--mute)}
+.wk.tline li.now .node{background:var(--run);border-color:var(--run);color:#fff}
+.tc{display:grid;gap:2px;min-width:0}
+.tc small{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
+.wk.tline li.now .tc small{color:var(--acc-fg);font-weight:600}
+.wk.tline li.nowl{grid-template-columns:32px minmax(0,1fr);min-height:0;padding:0;color:var(--c-missed);font-size:12px;font-weight:600}
+.wk.tline li.nowl::before{background:var(--line)}
+.nowl .nd{position:relative;z-index:1;justify-self:center;width:10px;height:10px;border-radius:999px;background:var(--c-missed)}
+.nowl .nt{display:flex;align-items:center;gap:8px}
+.nowl .nt::after{content:"";flex:1;border-top:2px solid var(--c-missed)}
+/* List style: date strip. A row of dates on top (Outlook, Equinox+), today filled, a dot in the
+   gift's colour under every opened door; the day you pick shows under it. */
+.strip{position:relative;display:flex;gap:4px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;margin:0 -4px 12px;padding:0 4px}
+.strip::-webkit-scrollbar{display:none}
+.dchip{flex:none;width:40px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 0;border:0;background:none;color:var(--fg);cursor:pointer;font:inherit;scroll-snap-align:start}
+.dchip small{font-size:11px;color:var(--mute)}
+.dchip b{width:32px;height:32px;display:grid;place-items:center;border-radius:999px;border:2px solid transparent;font:600 15px/1 Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.dchip:hover b{background:var(--soft)}
+.dchip[aria-pressed=true] b{border-color:var(--fg)}
+.dchip.today b{background:var(--run);color:#fff}
+.dchip.today small{color:var(--acc-fg);font-weight:600}
+.dchip.fut b{color:var(--mute)}
+.dchip i{width:6px;height:6px;border-radius:999px}
+.dchip.miss i{border:1.5px solid var(--mute)}
+.pickh{margin:0 0 4px;font-size:16px;font-weight:500;letter-spacing:-.01em}
+.panel.stp{height:auto;overflow:visible;margin-right:0;padding-right:0}
 /* Optimized: gifts and upcoming are one list, three days tall. Scrolling up is the past. */
 .panel.tlp{position:relative;margin-right:0;padding-right:0;scroll-snap-type:y proximity}
 .panel.tlp .wk li{scroll-snap-align:start}
@@ -455,6 +496,7 @@ button.leaf.frozen{cursor:pointer}
 <div class="proto" role="toolbar" aria-label="Prototype controls">
   <span class="tag">Prototype</span>
   <div class="grp"><b>Mockup</b><div class="seg" data-k="view"><button data-v="built">Built</button><button data-v="side">Steps in sidebar</button><button data-v="opt">Optimized</button></div></div>
+  <div class="grp"><b>List</b><div class="seg" data-k="list"><button data-v="left">Day on the left</button><button data-v="top">Day on top</button><button data-v="strip">Date strip</button><button data-v="time">Timeline</button></div></div>
   <div class="grp"><b>Theme</b><div class="seg" data-k="theme"><button data-v="light">Light</button><button data-v="dark">Dark</button><button data-v="both">Side by side</button></div></div>
   <div class="grp"><b>Device</b><div class="seg" data-k="device"><button data-v="laptop">Laptop</button><button data-v="phone">Phone</button></div></div>
   <div class="grp"><b>Plan</b><div class="seg" data-k="plan"><button data-v="free">Free</button><button data-v="lite">Lite</button><button data-v="pro">Pro</button></div></div>
@@ -527,7 +569,7 @@ const iconOf=(g)=>g.i||ICON[g.t];
 const MISS_ORDER=[4,9,12,7,13,2];
 const WIN=20,LAST=25;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-const S={mock:"built",view:"built",layout:"above",wk:null,theme:"light",device:"laptop",plan:"free",day:16,missed:2,opened:false,drifts:[],acted:{},showAll:false,tab:"upcoming",showAllUp:false,rescued:{},fresh:0,busy:false};
+const S={mock:"built",view:"built",layout:"above",wk:null,list:"left",pick:null,theme:"light",device:"laptop",plan:"free",day:16,missed:2,opened:false,drifts:[],acted:{},showAll:false,tab:"upcoming",showAllUp:false,rescued:{},fresh:0,busy:false};
 
 const ic=(n,cls="i")=>`<svg class="${cls}" aria-hidden="true"><use href="#${n}"/></svg>`;
 // Door 25's gift stays a mystery until that door is opened.
@@ -932,6 +974,37 @@ function doorsPanel(){
 const WEEKS=[[1,6],[7,13],[14,20],[21,25]];
 const weekOf=(d)=>WEEKS.findIndex(([a,b])=>d>=a&&d<=b);
 const wkNow=()=>S.wk??weekOf(S.day);
+function dayParts(d,gifts){
+  const st=status(d),g=shown(d),o={st,d};
+  if(st==="claimed")Object.assign(o,{icon:iconOf(g),cls:"ic-"+g.t,text:g.g,right:gifts?giftRight(d):""});
+  else if(st==="today"||st==="missed")Object.assign(o,{icon:"IconGift1",cls:"",muted:1,text:st==="today"?"Ready to open":"Not opened yet",right:`<button class="btn ${st==="today"?"primary":"secondary"} pill" type="button" data-open="${d}">Open</button>`});
+  else Object.assign(o,{icon:"IconLock",cls:"",lock:1,text:d===S.day+1&&!(S.view==="opt"&&S.list==="time")?`Opens in <span data-opens>${span()}</span>`:"Locked",right:""});
+  return o;
+}
+const midHTML=(o,noIcon)=>o.lock?`<span class="lock">${noIcon?"":ic("IconLock","i")}<span>${o.text}</span></span>`:`<span class="et${o.muted?" muted":""}">${noIcon?"":ic(o.icon,"i "+o.cls)}<span class="tx">${o.text}</span></span>`;
+const wkShort=(d)=>new Date(Date.UTC(2026,11,d)).toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"});
+function dayRowTop(d){
+  const o=dayParts(d,true);
+  const h=d===S.day?`<span class="t">Today</span>`:`<span>${d}</span><span class="m">Dec</span>`;
+  return `<li data-row="${d}"><h3 class="dh2">${h}</h3><div class="r">${midHTML(o)}${o.right}</div></li>`;
+}
+function dayRowTime(d){
+  const o=dayParts(d,true);
+  const cls=[d===S.day?"now":"",o.lock?"fut":"",o.st==="missed"?"miss":""].join(" ").trim();
+  const node=o.lock?"":ic(o.icon,o.cls);
+  return `<li class="${cls}" data-row="${d}"><span class="node">${node}</span><div class="tc"><small>${wkShort(d)} ${d} Dec${d===S.day?" · Today":""}</small>${midHTML(o,1)}</div>${o.right}</li>`;
+}
+function stripPanel(){
+  const pick=S.pick??S.day;
+  const chips=Array.from({length:LAST},(_,i)=>i+1).map(d=>{
+    const st=status(d),g=shown(d);
+    const cls=["dchip",d===S.day?"today":"",st==="locked"||d>S.day?"fut":"",st==="missed"?"miss":""].join(" ").trim();
+    const dot=st==="claimed"?`<i style="background:var(--c-${g.t})"></i>`:st==="missed"?"<i></i>":"<i></i>";
+    return `<button class="${cls}" type="button" data-pick="${d}" aria-pressed="${d===pick}" aria-label="December ${d}"><small>${wkShort(d).slice(0,1)}</small><b>${d}</b>${st==="claimed"||st==="missed"?dot:'<i style="visibility:hidden"></i>'}</button>`}).join("");
+  const long=new Date(Date.UTC(2026,11,pick)).toLocaleDateString("en-GB",{weekday:"long",timeZone:"UTC"});
+  return `<div class="strip" role="group" aria-label="December 1–25">${chips}</div>
+    <p class="pickh">${pick===S.day?"Today":long}, ${pick} December</p><div class="wk"><div class="r">${midHTML(dayParts(pick,true))}${dayParts(pick,true).right}</div></div>`;
+}
 function dayRow(d,gifts){
   const st=status(d),g=shown(d);
   const short=new Date(Date.UTC(2026,11,d)).toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"});
@@ -942,7 +1015,12 @@ function dayRow(d,gifts){
   return `<li class="${d===S.day?"now":""}" data-row="${d}"><span class="wd"><small>${short}</small><b>${d}</b></span>${mid}${right}</li>`;
 }
 // Optimized: one list from door 1 to 25. It opens on today; scroll up for your gifts.
-function linePanel(){return `<ul class="wk">${Array.from({length:LAST},(_,i)=>dayRow(i+1,true)).join("")}</ul>`}
+function linePanel(){
+  const L=S.list;if(L==="strip")return stripPanel();
+  const rows=Array.from({length:LAST},(_,i)=>i+1).map(d=>L==="top"?dayRowTop(d):L==="time"?dayRowTime(d):dayRow(d,true));
+  if(L==="time"&&S.day<LAST)rows.splice(S.day,0,`<li class="nowl" aria-label="Now"><span class="nd"></span><span class="nt"><span>Door ${S.day+1} in <span data-opens>${span()}</span></span></span></li>`);
+  return `<ul class="wk${L==="top"?" top":""}${L==="time"?" tline":""}">${rows.join("")}</ul>`;
+}
 function weekPanel(){
   const w=wkNow(),[a,b]=WEEKS[w],here=w===weekOf(S.day);
   const rows=[];for(let d=a;d<=b;d++)rows.push(dayRow(d,false));
@@ -1052,8 +1130,8 @@ function sideCard(theme){
     <div class="prize-art" aria-hidden="true">${GLOBE_SCENE}${flakes}</div>
     <div class="pad">
       <div class="prize">${S.mock==="built"?prizePanel():S.view==="opt"?optTop():counterPanel()}</div>
-      <div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" id="tab-${theme}-${k}" aria-controls="panel-${theme}" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join("")}</div>
-      <div class="panel${week?" wkp":""}${line?" tlp":""}" data-tab="${line?"line":S.tab}" tabindex="0" role="tabpanel" id="panel-${theme}" aria-labelledby="tab-${theme}-${S.tab}">${panel}</div>
+      ${line&&S.list==="strip"?"":`<div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" id="tab-${theme}-${k}" aria-controls="panel-${theme}" aria-selected="${S.tab===k}" data-tab="${k}">${l}</button>`).join("")}</div>`}
+      <div class="panel${week?" wkp":""}${line&&S.list!=="strip"?" tlp":""}${line&&S.list==="strip"?" stp":""}" data-tab="${line?"line":S.tab}" tabindex="0" role="tabpanel" id="panel-${theme}" aria-labelledby="tab-${theme}-${S.tab}">${panel}</div>
     </div>
   </section>`;
 }
@@ -1087,8 +1165,9 @@ function render(){
     li.classList.toggle("edge-right",r.left+r.width/2>g.left+g.width*.6);
   });
   if(S.view==="opt")stage.querySelectorAll(".frame").forEach(fr=>{
+    const sp=fr.querySelector(".strip"),ch=sp&&sp.querySelector('[aria-pressed="true"]');if(ch)sp.scrollLeft=ch.offsetLeft-(sp.clientWidth-ch.offsetWidth)/2;
     const p=fr.querySelector(".panel.tlp"),k=kept[fr.dataset.theme];
-    if(p){const r=[...p.querySelectorAll("[data-row]")].slice(1,4);p.style.height=r.reduce((h,x)=>h+x.offsetHeight,0)+"px";if(k&&k[0]==="line"&&k[2]===S.day)p.scrollTop=k[1];else lineTo(p,S.tab);spy(p);p.addEventListener("scroll",()=>spy(p),{passive:true})}
+    if(p){const all=[...p.querySelectorAll("[data-row]")],i0=Math.min(S.day-1,all.length-3),a=all[i0],z=all[i0+2];p.style.height=(z.offsetTop+z.offsetHeight-a.offsetTop)+"px";if(k&&k[0]==="line"&&k[2]===S.day)p.scrollTop=k[1];else lineTo(p,S.tab);spy(p);p.addEventListener("scroll",()=>spy(p),{passive:true})}
   });
   stage.querySelectorAll(".frame").forEach(fr=>{const p=fr.querySelector(".panel"),k=kept[fr.dataset.theme];if(!p||p.classList.contains("tlp"))return;
     if(k&&k[0]===S.tab)p.scrollTop=k[1];
@@ -1331,13 +1410,15 @@ document.addEventListener("click",e=>{
   if(box){const li=box.closest(".door");walkTo(li.closest(".frame").dataset.theme,Number(li.dataset.day));return}
   const act=e.target.closest("[data-act]");
   if(act){S.acted[act.dataset.act]=true;render();return}
+  const pk=e.target.closest("[data-pick]");
+  if(pk){S.pick=Number(pk.dataset.pick);render();return}
   const wk=e.target.closest("[data-wk]");
   if(wk){const v=Number(wk.dataset.wk);S.wk=v?Math.min(Math.max(wkNow()+v,0),WEEKS.length-1):null;render();return}
   const tab=e.target.closest('[role="tab"][data-tab]');
   if(tab){S.tab=tab.dataset.tab;const p=S.view==="opt"&&tab.closest(".pad")?.querySelector(".panel.tlp");if(p){lineTo(p,S.tab,true);return}render();return}
   if(e.target.id==="replay"){S.opened=false;S.fresh=0;S.drifts=[];S.acted={};S.rescued={};Object.keys(bubbles).forEach(hideSay);render()}
 });
-document.getElementById("day").addEventListener("input",e=>{Object.keys(bubbles).forEach(hideSay);S.day=Number(e.target.value);S.wk=null;S.opened=false;S.fresh=0;S.drifts=[];S.acted={};S.rescued={};render()});
+document.getElementById("day").addEventListener("input",e=>{Object.keys(bubbles).forEach(hideSay);S.day=Number(e.target.value);S.wk=null;S.pick=null;S.opened=false;S.fresh=0;S.drifts=[];S.acted={};S.rescued={};render()});
 document.getElementById("missed").addEventListener("change",e=>{S.missed=Number(e.target.value);render()});
 setInterval(()=>{
   document.querySelectorAll("[data-opens]").forEach(t=>t.textContent=span());
@@ -1346,6 +1427,7 @@ setInterval(()=>{
 },1000);
 const q=new URLSearchParams(location.search);
 if(q.get("theme"))S.theme=q.get("theme");if(q.get("device"))S.device=q.get("device");if(q.get("plan"))S.plan=q.get("plan");if(q.get("day"))S.day=Number(q.get("day"));if(q.get("missed"))S.missed=Number(q.get("missed"));if(q.get("mock"))S.mock=q.get("mock");
+if(q.get("list"))S.list=q.get("list");
 S.view=q.get("view")||(S.mock==="built"?"built":q.get("layout")||"above");
 // Bare: just the page, for the explorations' Full page. Its colour scheme matches the theme so the
 // frame around it stays see-through in dark mode.

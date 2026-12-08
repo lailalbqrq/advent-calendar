@@ -22,6 +22,7 @@ nav.jump a{padding:6px 12px;border:2px solid var(--line);border-radius:999px;tex
 .sec{margin-top:48px}
 /* Full page: the prototype itself, with the picks in place. */
 .fctl{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 0 16px}
+.fseg[hidden]{display:none}
 .fseg{display:inline-flex;gap:4px;padding:4px;border-radius:12px;background:var(--soft)}
 .fseg button{border:2px solid transparent;background:none;border-radius:8px;padding:4px 14px;font:500 14px Inter,sans-serif;color:var(--mute);cursor:pointer}
 .fseg button[aria-pressed=true]{background:var(--card);border-color:var(--line);color:var(--fg);font-weight:600}
@@ -156,9 +157,10 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:600}
 
 <section class="sec" id="full">
   <h2>Full page</h2>
-  <p class="now">Two versions of the whole page. Every task has its own button, and the next one is also the big button at the top. Steps in the sidebar: the countdown and the door strip, and Upcoming one week at a time. Optimized: one card. The snow globe, then today's to-dos; once they're done, a countdown to the next door with its riddle. Under it, one list of every door, three days tall. It opens on today; scroll up for your gifts and the tab follows. Riddles are two or three words. No toast: after the door opens, Jojo says tomorrow's riddle as he walks to tomorrow's door, then it fades. Nothing to tap or close. The speech bubble is a placeholder. The mock student is on <span id="fday"></span> with door 4 still closed, and today's door opens by itself a few seconds in.</p>
+  <p class="now">Two versions of the whole page. Every task has its own button, and the next one is also the big button at the top. Steps in the sidebar: the countdown and the door strip, and Upcoming one week at a time. Optimized: one card. The snow globe, then today's to-dos; once they're done, a countdown to the next door with its riddle. Under it, one list of every door, three days tall, in four styles: the day on the left; the day on top, like the Study planner's list view; a date strip on top, like Outlook; or a timeline with a red line for now, like Structured. It opens on today; scroll up for your gifts and the tab follows. Riddles are two or three words. No toast: after the door opens, Jojo says tomorrow's riddle as he walks to tomorrow's door, then it fades. Nothing to tap or close. The speech bubble is a placeholder. The mock student is on <span id="fday"></span> with door 4 still closed, and today's door opens by itself a few seconds in.</p>
   <div class="fctl">
     <div class="fseg" data-k="view" role="group" aria-label="Where the steps go"><button type="button" data-v="side">Steps in the sidebar</button><button type="button" data-v="opt">Optimized</button></div>
+    <div class="fseg" data-k="list" id="flist" role="group" aria-label="List style"><button type="button" data-v="left">Day on the left</button><button type="button" data-v="top">Day on top</button><button type="button" data-v="strip">Date strip</button><button type="button" data-v="time">Timeline</button></div>
     <div class="fseg" data-k="device" role="group" aria-label="Device"><button type="button" data-v="laptop">Laptop</button><button type="button" data-v="phone">Phone</button></div>
     <button class="btn secondary" type="button" id="fplay">Play again</button>
   </div>
@@ -250,11 +252,11 @@ details{margin-top:16px}summary{cursor:pointer;font-weight:600}
 <script>
 // Full page: the prototype in bare mode. The calendar follows the site's light or dark switch.
 (()=>{
-  const F={view:"opt",device:"laptop"},fr=document.getElementById("fframe");
+  const F={view:"opt",device:"laptop",list:"left"},fr=document.getElementById("fframe");
   const n=new Date(),day=n.getUTCMonth()===11&&n.getUTCDate()<=25?Math.max(5,n.getUTCDate()):8;
   document.getElementById("fday").textContent=`December ${day}`;
-  const src=()=>`../prototype/index.html?bare=1&mock=both&view=${F.view}&device=${F.device}&theme=${document.documentElement.dataset.theme||"light"}&day=${day}&missed=1&play=1`;
-  const paint=()=>document.querySelectorAll(".fseg").forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(F[g.dataset.k]===b.dataset.v))));
+  const src=()=>`../prototype/index.html?bare=1&mock=both&view=${F.view}&list=${F.list}&device=${F.device}&theme=${document.documentElement.dataset.theme||"light"}&day=${day}&missed=1&play=1`;
+  const paint=()=>(document.getElementById("flist").hidden=F.view!=="opt",document.querySelectorAll(".fseg")).forEach(g=>g.querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(F[g.dataset.k]===b.dataset.v))));
   const load=()=>{fr.src=src();paint()};
   // The frame grows to the page inside it, so the page scrolls as one.
   let ro;fr.addEventListener("load",()=>{try{const body=fr.contentDocument.body;const size=()=>fr.style.height=body.scrollHeight+"px";size();ro?.disconnect();ro=new ResizeObserver(size);ro.observe(body)}catch(e){}});
