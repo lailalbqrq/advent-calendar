@@ -1039,7 +1039,8 @@ const WEEKS=[[1,6],[7,13],[14,20],[21,25]];
 const weekOf=(d)=>WEEKS.findIndex(([a,b])=>d>=a&&d<=b);
 const wkNow=()=>S.wk??weekOf(S.day);
 // A locked door's clue is the riddle Jojo says the day before it opens.
-const clue=(d)=>`<q class="clue">${RIDDLES[d-1]}</q>`;
+// Only tomorrow's clue shows, and only once today's door is open; later doors just say Locked.
+const clue=(d)=>d===S.day+1&&status(S.day)==="claimed"?`<q class="clue">${RIDDLES[d-1]}</q>`:"Locked";
 const soon=()=>`<span class="gs">in <span data-opens>${span()}</span></span>`;
 // Optimized: the door the door row is prompting has its Open button there, not in the list too.
 const inRow=(d)=>S.view==="opt"&&(nextSteps(),nextSteps.n)&&nextSteps.n.act===`data-open="${d}"`;
@@ -1186,12 +1187,10 @@ const GLOBE_SCENE=`<svg class="scene" viewBox="0 0 360 200" preserveAspectRatio=
 
 // One card beside the doors: the mystery gift and how close you are, then Upcoming and Your gifts.
 // Optimized: the to-dos sit under the snow globe until they're done, then the countdown takes their place.
-// Doors to open show one at a time in the door row: today's first, then earlier closed ones.
-// Once nothing is left, this week's seven days appear, to place today in the week.
+// Always this week's seven days, to place today in the week. The door row under it does the
+// prompting, one door at a time: today's first, then earlier closed ones, then the timer.
 function weekTicker(){
-  // A door still to open is the door row's job alone, so the tiles wait until nothing is left.
-  const open=Array.from({length:S.day},(_,i)=>i+1).filter(d=>{const st=status(d);return st==="today"||st==="missed"});
-  if(open.length)return "";
+  const open=[];
   const a=Math.min(Math.max(1,S.day-2),LAST-6);
   const days=Array.from({length:7},(_,i)=>a+i);
   return `<div class="tick7${open.length?` few n${days.length}`:""}" role="list" aria-label="${open.length?(open[0]===S.day?"Today's door":"Earlier doors to open"):"This week"}">${days.map(d=>{
@@ -1209,7 +1208,7 @@ function weekTicker(){
 // with its action on the right: Open (or the gift's verb) while something's waiting, else the timer.
 function optTop(){
   nextSteps();const n=nextSteps.n;let row;
-  if(n)row=`<div class="drow">${ic(n.icon,"hi")}<p>${n.head}</p><button class="btn primary" type="button" ${n.act}>${n.btn}</button></div>`;
+  if(n){const dn=Number(n.head.replace(/\D/g,""));row=`<div class="drow">${ic(n.icon,"hi")}<p>${n.head}${RIDDLES[dn-1]?`<q class="clue">${RIDDLES[dn-1]}</q>`:""}</p><button class="btn primary" type="button" ${n.act}>${n.btn}</button></div>`}
   else if(S.day<LAST)row=`<div class="drow">${ic("IconGift1","hi")}<p>Door ${S.day+1}<q class="clue">${RIDDLES[S.day]}</q></p><div class="btn timer" role="timer" aria-label="Door ${S.day+1} opens in">${ic("IconClock","")}<b data-clock>${clock()}</b></div></div>`;
   else row=`<div class="drow">${ic("IconCircleCheck","hi")}<p>${RIDDLES[LAST]}</p></div>`;
   return `<div class="counter">${weekTicker()}${row}</div>`;
