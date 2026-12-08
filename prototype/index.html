@@ -447,6 +447,11 @@ button.leaf.frozen{cursor:pointer}
 .tl.wait .box{border-style:dashed;border-color:var(--mute);color:var(--fg)}
 .tl.off .box svg{opacity:.5}
 .tl b{font-weight:600;font-variant-numeric:tabular-nums}
+.steps .sh .clue{font-size:15px;color:var(--mute);margin-left:4px}
+/* The timer sits where the Open button was, the same size, but it isn't a button. */
+.btn.timer{display:flex;align-items:center;justify-content:center;gap:8px;cursor:default;background:var(--soft);color:var(--fg);border:2px solid var(--line)}
+.btn.timer svg{width:16px;height:16px;opacity:.6}
+.btn.timer b{font:800 16px/1 "Jorope Full",Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums}
 .mini{display:grid;justify-items:center;gap:4px;text-align:center}
 .mini .mt{margin:0;color:var(--mute);font-size:14px}
 .mini .mt b{color:var(--fg);font:800 20px/1 "Jorope Full",Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums;margin-left:4px}
@@ -879,11 +884,11 @@ function nextSteps(mode){
   const d=S.day,st=status(d),g=giftFor(d),opened=st==="claimed";
   const early=MISS_ORDER.filter(x=>x<d).slice(0,S.missed);
   const items=[];
-  items.push({done:opened,text:opened?`Door ${d} opened`:`Open door ${d}`,act:`data-open="${d}"`,btn:`Open door ${d}`,row:"Open",head:`Door ${d} is ready`,icon:"IconGift1"});
-  early.forEach(x=>{const done=!!S.rescued[x];items.push({done,text:done?`Door ${x} opened`:`Open door ${x} from ${weekday(x)}`,act:`data-open="${x}"`,btn:`Open door ${x}`,row:"Open",head:`Door ${x} from ${weekday(x)} is still closed`,icon:"IconCalendarDays"})});
+  items.push({done:opened,text:opened?`Door ${d} opened`:`Open door ${d}`,act:`data-open="${d}"`,btn:"Open",row:"Open",head:`Door ${d}`,icon:"IconGift1"});
+  early.forEach(x=>{const done=!!S.rescued[x];items.push({done,text:done?`Door ${x} opened`:`Open door ${x} from ${weekday(x)}`,act:`data-open="${x}"`,btn:"Open",row:"Open",head:`Door ${x}`,icon:"IconCalendarDays"})});
   const step=giftStep(g);
   if(!opened)items.push({later:1,text:`Today's gift, behind door ${d}`});
-  else if(step){const done=!!S.acted[d];items.push({done,text:done?step.done:step.todo,act:`data-act="${d}"`,btn:step.btn,row:step.row,head:step.todo,icon:iconOf(g),gift:g})}
+  else if(step){const done=!!S.acted[d];items.push({done,text:done?step.done:step.todo,act:`data-act="${d}"`,btn:step.row,row:step.row,head:`Door ${d}`,icon:iconOf(g),gift:g})}
   else items.push({done:1,text:onNow(d===LAST?REVEAL:g),gift:d===LAST?REVEAL:g,auto:1});
   const steps=items.filter(i=>!i.later),left=steps.filter(i=>!i.done),next=left[0];
   const head=next?next.head:d===LAST?"That's every door. Merry Christmas!":"All done for today";
@@ -1165,7 +1170,7 @@ function optTop(){
   const html=nextSteps("flat"),terms=`<p class="muted small" style="margin:0">Open all ${LAST} doors to win the mystery prize.</p>`;
   if(nextSteps.next)return `<div class="counter">${html.replace(/<ul class="checks">[\s\S]*?<\/ul>/,"")}${weekTicker()}${terms}</div>`;
   if(S.day>=LAST)return `<div class="counter center"><div class="mini"><p class="rl"><q>${RIDDLES[LAST]}</q></p></div>${weekTicker()}${terms}</div>`;
-  return `<div class="counter center"><div class="mini"><p class="rl">Door ${S.day+1}<q>${RIDDLES[S.day]}</q></p><p class="mt">opens in<b data-clock>${clock()}</b></p></div>${weekTicker()}${terms}</div>`;
+  return `<div class="counter"><section class="steps flat" aria-label="Next door"><div class="sh">${ic("IconGift1","hi")}<p>Door ${S.day+1} <q class="clue">${RIDDLES[S.day]}</q></p></div><div class="btn wide timer" role="timer" aria-label="Opens in">${ic("IconClock","")}<b data-clock>${clock()}</b></div></section>${weekTicker()}${terms}</div>`;
 }
 const clock=()=>{const s=Math.max(0,Math.floor((nextMidnight()-Date.now())/1000));return `${Math.floor(s/3600)}:${pad2(Math.floor(s/60)%60)}:${pad2(s%60)}`};
 // Today's to-dos head the Upcoming part of the list until they're all done.
