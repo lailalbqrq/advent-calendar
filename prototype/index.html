@@ -7,6 +7,10 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
+/* Jorope (Laila's Manrope branch, 1:1 metrics): Full Rounded for big highlights, Corner Rounded for Jojo's voice. */
+@font-face{font-family:"Jorope Full";src:url("../fonts/Jorope-ExtraBoldFullRounded.otf") format("opentype");font-weight:800;font-display:swap}
+@font-face{font-family:"Jorope Corner";src:url("../fonts/Jorope-SemiBoldCornerRounded.otf") format("opentype");font-weight:600;font-display:swap}
+
 *{box-sizing:border-box}
 body{margin:0;background:#e9eef5;font:14px/1.45 Inter,system-ui,sans-serif;color:#0a0a0a;-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
@@ -319,6 +323,8 @@ button.leaf.frozen{cursor:pointer}
 .toast span:empty{display:none}
 .tally{font-family:Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums;margin-left:4px}
 .snowlayer{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;z-index:50}
+/* The puff from an opened door stays inside the door grid. */
+.burstbox{position:absolute;overflow:hidden;pointer-events:none}
 .p{position:absolute;left:0;top:0;border-radius:50%;background:#fff;border:1.5px solid #74d4ff;will-change:transform}
 .p.f{border:0;background:none}
 
@@ -366,12 +372,12 @@ button.leaf.frozen{cursor:pointer}
 .cd p{margin:0;font-size:14px;font-weight:500;color:var(--mute)}
 .digits{display:flex;gap:8px}
 .digits div{display:flex;flex-direction:column;align-items:center;gap:4px}
-.digits b{display:grid;place-items:center;min-width:64px;height:64px;border:2px solid var(--line);border-radius:12px;font:800 32px/1 Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums}
+.digits b{display:grid;place-items:center;min-width:64px;height:64px;border:2px solid var(--line);border-radius:12px;font:800 32px/1 "Jorope Full",Manrope,Inter,sans-serif;font-variant-numeric:tabular-nums}
 .digits small{font-size:11px;color:var(--mute)}
 .phone .digits b{min-width:56px;height:56px;font-size:28px}
 .counter .rule{border-top:2px solid var(--line)}
 /* Jojo says the riddle: a speech bubble that follows him to tomorrow's door. A placeholder for now. */
-.say{position:absolute;left:0;top:0;z-index:55;width:max-content;max-width:240px;padding:10px 12px;border-radius:16px;background:#fff;color:#0a0a0a;border:2px solid #e5e5e5;font:500 14px/1.4 Inter,sans-serif;pointer-events:none;opacity:0;scale:.85;transform-origin:var(--tx,50%) 100%;transition:opacity .25s,scale .25s,translate .35s ease-out}
+.say{position:absolute;left:0;top:0;z-index:55;width:max-content;max-width:240px;padding:10px 12px;border-radius:16px;background:#fff;color:#0a0a0a;border:2px solid #e5e5e5;font:600 14px/1.4 "Jorope Corner",Inter,sans-serif;pointer-events:none;opacity:0;scale:.85;transform-origin:var(--tx,50%) 100%;transition:opacity .25s,scale .25s,translate .35s ease-out}
 .say.dark{background:#141414;color:#fafafa;border-color:#262626}
 .say.show{opacity:1;scale:1}
 .say.snap{transition:opacity .25s,scale .25s}
@@ -757,13 +763,13 @@ function calendarCard(){
   else text=left?`Door ${S.day} is ready, and ${left} earlier ${left===1?"door is":"doors are"} still closed.`:`Door ${S.day} is ready.`;
   if(st==="claimed")icon="IconCircleCheck";
   const doors=Array.from({length:LAST},(_,i)=>doorHTML(i+1)).join("");
-  return `<section class="card cal" aria-labelledby="cal-h" style="position:relative">${snowfall()}
+  return `<section class="card cal" aria-labelledby="cal-h" style="position:relative">
     <div class="between">
       <h2 class="row" id="cal-h">${ic("IconCalendarDays","i muted")}December 1–25</h2>
       ${S.mock==="built"&&headTimer()?`<p class="row muted timerline" role="timer">${ic("IconClock","i")}<span data-head>${headTimer()}</span></p>`:""}
     </div>
     ${S.mock==="built"?`<div class="banner">${ic(icon)}<p>${text}</p>${st==="today"?`<button class="btn primary" type="button" data-open="${S.day}">Open door ${S.day}</button>`:""}</div>`:nextSteps()}
-    <div class="gridwrap">
+    <div class="gridwrap">${snowfall()}
       <ol class="doors" role="list">${doors}</ol>
     </div>
     <p class="muted small" style="margin:0">Each door opens at midnight UTC on its date and stays open until December 25 ends.</p>
@@ -1201,11 +1207,15 @@ function openDoor(frame,d){
   burst(frame,li).then(landed=>{finishOpen(d,landed);if(mock&&d===S.day)jojoRiddle(d)});
 }
 
-// Snow puffs out of the opened door, then drifts down out of the calendar and across the page.
+// Snow puffs out of the opened door and drifts down, inside the door grid only. The box sits outside
+// the stage so a re-render doesn't cut the snow short.
 function burst(frame,li){
-  const layer=document.getElementById("snow");
   const z=parseFloat(frame.style.zoom)||1;
-  const dr=li.getBoundingClientRect(),sx0=scrollX,sy0=scrollY;
+  const dr=li.getBoundingClientRect(),g=li.closest(".gridwrap").getBoundingClientRect();
+  const layer=document.createElement("div");layer.className="burstbox";
+  layer.style.cssText=`left:${g.left+scrollX}px;top:${g.top+scrollY}px;width:${g.width}px;height:${g.height}px;border-radius:${14*z}px`;
+  document.getElementById("snow").append(layer);
+  const sx0=-g.left,sy0=-g.top;let left=42;
   for(let i=0;i<42;i++){
     const flake=i%6===0,s=(flake?12+Math.random()*6:4+Math.random()*6)*z;
     const el=document.createElement(flake?"img":"span");
@@ -1226,7 +1236,7 @@ function burst(frame,li){
       {offset:.45,transform:`translate(${xa+(x2-xa)*.35+sway}px,${ya+fall*.3}px) scale(1) rotate(${rot*.5}deg)`,easing:"ease-in-out"},
       {offset:.7,transform:`translate(${xa+(x2-xa)*.7-sway}px,${ya+fall*.62}px) scale(1) rotate(${rot*.8}deg)`,opacity:1,easing:"ease-in-out"},
       {transform:`translate(${x2}px,${y2}px) scale(.9) rotate(${rot}deg)`,opacity:0}
-    ],{duration:2600+Math.random()*1400,delay:330+Math.random()*260,fill:"both"}).finished.then(()=>el.remove());
+    ],{duration:2600+Math.random()*1400,delay:330+Math.random()*260,fill:"both"}).finished.then(()=>{el.remove();if(--left===0)layer.remove()});
   }
   return new Promise(r=>setTimeout(r,1300));
 }
