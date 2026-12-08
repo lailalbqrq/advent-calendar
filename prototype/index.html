@@ -888,7 +888,8 @@ function nextSteps(mode){
   const steps=items.filter(i=>!i.later),left=steps.filter(i=>!i.done),next=left[0];
   const head=next?next.head:d===LAST?"That's every door. Merry Christmas!":"All done for today";
   const sub=next?"":d<LAST?`<p class="muted small" style="margin:0">Door ${d+1} opens in <span data-opens>${span()}</span>.</p>`:"";
-  const li=items.map(i=>{
+  // A finished task leaves the list.
+  const li=items.filter(i=>!i.done).map(i=>{
     const tick=i.later?ic("IconLock",""):i.done?ic("IconCheckmark1",""):"";
     const gi=i.gift?ic(iconOf(i.gift),"i ic-"+i.gift.t):"";
     // Every task has its own button (plan-task-list.tsx prominent row: Button secondary size sm rounded full).
