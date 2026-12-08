@@ -444,6 +444,15 @@ button.leaf.frozen{cursor:pointer}
 .wk .checks li::before{content:none}
 /* Mini countdown: the riddle, then the time in one line. */
 .tick7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+/* Fewer tiles keep a week tile's width and sit in the middle. */
+.tick7.few{justify-content:center}
+.tick7.n1{grid-template-columns:repeat(1,calc((100% - 48px)/7))}
+.tick7.n2{grid-template-columns:repeat(2,calc((100% - 48px)/7))}
+.tick7.n3{grid-template-columns:repeat(3,calc((100% - 48px)/7))}
+.tick7.n4{grid-template-columns:repeat(4,calc((100% - 48px)/7))}
+.tick7.n5{grid-template-columns:repeat(5,calc((100% - 48px)/7))}
+.tick7.n6{grid-template-columns:repeat(6,calc((100% - 48px)/7))}
+.tick7.n7{grid-template-columns:repeat(7,calc((100% - 48px)/7))}
 /* One week of doors: two days back, today, four ahead (the explorations' Upcoming tiles). */
 .tl{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;min-width:0}
 .tl .dw{font-size:12px;color:var(--mute)}
@@ -1175,9 +1184,12 @@ const GLOBE_SCENE=`<svg class="scene" viewBox="0 0 360 200" preserveAspectRatio=
 
 // One card beside the doors: the mystery gift and how close you are, then Upcoming and Your gifts.
 // Optimized: the to-dos sit under the snow globe until they're done, then the countdown takes their place.
+// While doors are waiting, the tiles are just those doors; once they're all open, this week.
 function weekTicker(){
+  const open=Array.from({length:S.day},(_,i)=>i+1).filter(d=>{const st=status(d);return st==="missed"||st==="today"});
   const a=Math.min(Math.max(1,S.day-2),LAST-6);
-  return `<div class="tick7" role="list" aria-label="This week">${Array.from({length:7},(_,i)=>a+i).map(d=>{
+  const days=open.length?open.slice(-7):Array.from({length:7},(_,i)=>a+i);
+  return `<div class="tick7${open.length?` few n${days.length}`:""}" role="list" aria-label="${open.length?"Doors to open":"This week"}">${days.map(d=>{
     const st=status(d),g=shown(d),outfit=d%5===0&&d<LAST;let cls="tl",icon="IconGift1",lab;
     if(st==="claimed"){cls+=" on";icon=iconOf(g);lab=g.g}
     else if(st==="missed"){cls+=" wait";lab="not opened yet"}
